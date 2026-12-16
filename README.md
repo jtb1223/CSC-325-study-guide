@@ -14,11 +14,14 @@ then checks the conversion against the PDFs, fixes it, and builds the study mate
 | 4 | Write a study guide for each module                              | ✅ Done        |
 | 5 | Collect past quizzes and label each one with its chapter         | ✅ Done        |
 | 6 | Write a final full review across Modules 8–13                    | ✅ Done        |
+| 7 | Turn the final review into narrator scripts for listening        | ✅ Done        |
 
 ## What's in the repo
 
 - [`final-review/CSC 325 Final Review.md`](final-review/CSC%20325%20Final%20Review.md): **the final review**. Every quiz
   question with only its correct answer, plus the slide facts behind it. Chapters 8 and 12 come first, in the most detail.
+- [`narrator script/`](narrator%20script/): the final review rewritten as plain-text scripts for a text-to-speech
+  narrator, one file per chapter (see "Narrator scripts" below)
 - [`completed/`](completed/): the cleaned-up lecture notes, one Markdown file per lecture
 - [`study-guides/`](study-guides/): one detailed study guide per module (8–13), covering both lectures, with a glossary,
   numbers to memorize, and self-check questions
@@ -31,6 +34,40 @@ then checks the conversion against the PDFs, fixes it, and builds the study mate
 - [`images for chapter 13 review/`](images%20for%20chapter%2013%20review/): the pictures that go with the Chapter 13 quiz
 - [`conversion_loss_report.txt`](conversion_loss_report.txt): everything the conversion lost
   or garbled, file by file, and how each item was checked. All of it is now fixed.
+
+## Narrator scripts
+
+The [`narrator script/`](narrator%20script/) folder holds the final review rewritten to be listened to. There is one
+plain-text file per chapter. Each file is under 50,000 characters, so no chapter had to be split into parts.
+
+| File | Characters |
+| ---- | ---------- |
+| [`Chapter 08 - CI-CD, DevSecOps, and Branch Protection.txt`](narrator%20script/Chapter%2008%20-%20CI-CD%2C%20DevSecOps%2C%20and%20Branch%20Protection.txt) | 37,607 |
+| [`Chapter 09 - Building AI-Powered Features.txt`](narrator%20script/Chapter%2009%20-%20Building%20AI-Powered%20Features.txt) | 12,989 |
+| [`Chapter 10 - Testing AI-Powered Systems.txt`](narrator%20script/Chapter%2010%20-%20Testing%20AI-Powered%20Systems.txt) | 11,877 |
+| [`Chapter 11 - Software Security and AI-Specific Risks.txt`](narrator%20script/Chapter%2011%20-%20Software%20Security%20and%20AI-Specific%20Risks.txt) | 11,126 |
+| [`Chapter 12 - Cost Estimation and Professional Practice.txt`](narrator%20script/Chapter%2012%20-%20Cost%20Estimation%20and%20Professional%20Practice.txt) | 43,792 |
+| [`Chapter 13 - Maintenance, Technical Debt, and Refactoring.txt`](narrator%20script/Chapter%2013%20-%20Maintenance%2C%20Technical%20Debt%2C%20and%20Refactoring.txt) | 21,803 |
+
+**How to use them:**
+
+1. Open [NaturalReader Online](https://www.naturalreaders.com/online/).
+2. Open one of the chapter files, select all the text, and copy it.
+3. Paste the text into the narrator and press play. The file is the script it reads from.
+
+**What changed for listening.** The content comes from the final review and the lecture notes. Neither of those files
+was edited. To make the scripts read well aloud, they were rewritten:
+
+- Tables, Markdown, and code formatting are removed.
+- Symbols are spelled out. For example, × becomes "times", ≥ becomes "at least", and √ becomes "the square root of".
+- Every image, chart, and table is described in words. This covers the Chapter 13 code listings, bar charts, and the
+  scatter plot, and the Chapter 12 function-point, three-point, and risk-register tables.
+- Each calculation is read step by step.
+- Code is described by what it does, line by line, instead of being read character by character.
+- Each question is read in full, then "The answer:", then the slide facts.
+- "Select all" questions list each correct statement in turn.
+- The corrections marked ⚠ in the final review are announced aloud: Chapter 11 Question 20, Chapter 12 Question 2,
+  and Chapter 13 Questions 4 and 5.
 
 ## Lectures covered
 

@@ -1,0 +1,144 @@
+CSC 325 Final Review.
+Chapter 9: Building AI-Powered Features.
+
+Each quiz question is read in full, followed by its correct answer, and then the facts from the lecture slides that back it up. Question 8 was not saved, so this chapter covers questions 1 through 7 and 9 through 20.
+
+The running example is the review service at Brightline Electronics, run by Maya Chen, the Store Operations Manager. A large language model tags each customer review with a sentiment, one to three topics, and a short summary. If the model fails, simple keyword rules take over.
+
+Question 1.
+A function called validate raises a value error unless the sentiment is an allowed value and the topics field is a list of 1 to 3 allowed items. A function called analyze runs validate on the model's text inside a try block. If an SDK error or a value error is raised, analyze returns keyword rule results, with the source set to fallback rules, and the needs human review flag set to true. Otherwise it sets the source to the active prompt version. The model finishes normally, with a stop reason of end turn, and returns a sentiment of negative, four topics, shipping, quality, price, and support, and the summary: Late, damaged, and overpriced. What does analyze return?
+
+The answer: keyword rule tags, with the source set to fallback rules, and needs human review set to true.
+Four topics breaks the rule of one to three topics, so validate raises an error, and analyze catches it.
+The key point: a stop reason of end turn only means the model stopped on its own. It does not mean the output is valid.
+
+From the slides: the fallback triggers on any API error, on invalid JSON, on a value that is not on the allowed list, or on truncation, which is when the stop reason is max tokens. The fallback is keyword rules, with needs human review set to true.
+
+Question 2.
+Acceptance criteria state that if the AI is unavailable or returns invalid output, the review is still published, tagged by rules, and flagged for human review. Which fallback design best meets these criteria?
+
+The answer: catch both SDK errors and validation errors, publish the review with keyword rule tags, set a human review flag, and record the fallback as the source.
+
+From the slides: every result records which prompt version, or the fallback, produced it. And a memorable line: a review flag that nobody checks isn't a fallback; it's a place where problems get lost.
+
+Question 3.
+Which element of a well designed prompt states the exact JSON keys, the allowed values, and the length limits the model must follow?
+
+The answer: the output format.
+
+From the slides, a well designed prompt has these elements: role and context; the task; rules and constraints; the input, set off by delimiters; the output format; and, optionally, one to three examples showing an input and its expected output.
+
+Question 4.
+Why is prompt injection harder to prevent than SQL injection?
+
+The answer: the developer's instructions and the user's text reach the model as one single stream of tokens, and there is nothing like a parameterized query to keep them apart.
+
+From the slides: there is no hard boundary like a parameterized SQL query. Delimiters help, but they are only a hint to the model.
+Know the difference between two attacks. Jailbreaking attacks the model's own safety rules. Prompt injection attacks your application, which is built on top of the model.
+
+Question 5.
+Why should the code that calls the LLM live in a service layer rather than inside the view that handles the web request?
+
+The answer: so that changes to the model, the prompt, the timeout, and the fallback happen in one place, and so the failure paths can be tested without making real calls.
+
+From the slides: service layer, never views. A function in the review service, called analyze, holds the business logic, the validation, and the fallback. The model name comes from configuration, not hard coded. And tests run over a mocked transport, so no real model is called.
+
+Question 6.
+A feature processes 1,000 reviews per day. Each call uses 500 input tokens and 100 output tokens. The model costs 1 dollar per million input tokens and 5 dollars per million output tokens. What is the estimated cost per day?
+
+The answer: 1 dollar per day.
+Input: 1,000 reviews times 500 tokens is 500,000 input tokens, which is half a million. At 1 dollar per million, that costs 50 cents.
+Output: 1,000 reviews times 100 tokens is 100,000 output tokens, which is one tenth of a million. At 5 dollars per million, that also costs 50 cents.
+50 cents plus 50 cents is 1 dollar.
+
+Question 7.
+Over one week, the share of reviews tagged with the topic shipping falls from 30 percent to 12 percent on the operations dashboard. No application code was deployed. Before anyone reports this as a real improvement, which check best rules out a change in how reviews are being measured?
+
+The answer: compare the results before and after the drop, grouped by the prompt version and the model that were logged with each result.
+A prompt can change through configuration, such as an environment setting for the review prompt version, and a provider can update the model behind a name, all with no code deploy. That is why every result must log its prompt version and model.
+
+Question 9.
+A validator accepts model output only if it is a JSON object whose sentiment is one of positive, neutral, or negative, and whose topics field is a list of 1 to 3 items, each from shipping, quality, price, support, sizing, or other. Which output does the validator reject?
+
+The answer: the output with a sentiment of negative and an empty topics list. An empty list breaks the rule of one to three topics.
+
+Question 10.
+A teammate adds a new prompt file, version 3, that rewrites three parts of version 2 at once, tries it on two reviews, and opens a pull request saying the results look better. Which response is best supported?
+
+The answer: hold the merge. Run the old and new versions on the same golden set, changing one thing at a time.
+
+From the slides: the golden set method is to change one thing at a time, then rerun. Prompts are specifications. They are versioned in Git, as numbered files in a prompts folder, version 1, version 2, and so on, along with a change log. Never edit a version in place. And GitHub Actions runs the golden set in continuous integration.
+
+Question 11.
+Which three kinds of things can a Model Context Protocol server, called an MCP server, offer to an AI application that connects to it?
+
+The answer: tools to call, resources to read, and reusable prompt templates.
+
+Question 12.
+A teammate wants to install a local MCP server from a popular public repository because it offers many convenient tools for the team's AI coding assistant. Which response is best supported?
+
+The answer: hold off until someone reviews its code, because a local server can do anything the user's account can do.
+
+From the slides, and repeated in Chapter 11: a tool server runs with your privileges. Install one the way you would install any package: only from a source you have reason to trust.
+
+Question 13.
+A team wants a question answering feature for one product line with about 900 short reviews, roughly 120,000 tokens in total, updated about once a week. A teammate proposes building a vector database and a full retrieval pipeline. Which judgment is best supported?
+
+The answer: put the reviews directly in the prompt, using prompt caching, first. Move to retrieval only if the data grows large.
+120,000 tokens fits in many models' context windows. Retrieval is worth building only when the data does not fit.
+
+Question 14.
+A question answering feature has a latency budget of p95 at 5 seconds or less, end to end. What does this target require?
+
+The answer: at least 95 percent of requests must finish within 5 seconds.
+P95 means the 95th percentile. A percentile catches slow requests that an average would hide.
+
+Question 15.
+A budget object has a daily limit of 5 dollars, and a per user limit of 3 calls per minute. It has spent 4 dollars and 98 cents so far today. Its allow function first removes a user's call times that are more than 60 seconds old. Then it returns false if the user's remaining call count is at least the per user limit, or if spending has reached the daily cap. A user's earlier calls were at 100, 130, 150, and 165 seconds. What does allow return at the time 170 seconds?
+
+The answer: false, because three calls remain within the last 60 seconds, which meets the per user limit.
+The call at 100 seconds is 70 seconds old, so it is removed. The calls at 130, 150, and 165 remain. Three calls is at least the limit of three, so the call is refused.
+Spending, at 4 dollars and 98 cents, is still under the 5 dollar cap, so the money is not the reason.
+
+Question 16.
+A manager asks what customers say about battery life. The retriever returns its top 5 reviews, and the answer cites only reviews about charging cases. Logs show that a review describing severe battery drain was indexed and scored 0.41, while the fifth returned review scored 0.43. Which failure best explains the missing complaint, and what is a reasonable first fix?
+
+The answer: the wrong top k. The key review ranked just below the cutoff. Try hybrid search, reranking, or tuning k.
+
+From the slides, there are five failure modes of retrieval augmented generation, each with a symptom and a fix.
+First, lost context in chunks. The symptom: a review says it broke, but which product? The fix: store the product ID and date with each chunk.
+Second, the wrong top k. The symptom: the key complaint ranked sixth and was never seen. The fix: hybrid search, reranking, or tuning k.
+Third, a stale index. The symptom: this morning's reviews are not searchable yet. The fix: index on write, and store dates.
+Fourth, retrieved but ignored. The symptom: the model answers from general knowledge instead. The fix: instruct it to use only the context, and validate the citations.
+Fifth, a poisoned review. The symptom: a stored review contains instructions. The fix: treat it as data, never as instructions.
+
+Hybrid search combines keyword search with semantic search, merged with rank fusion, and is often the most accurate.
+Measured gains, from Anthropic's Contextual Retrieval work in 2024: adding context to chunks cut retrieval failures by 35 percent. Adding keyword search cut them by 49 percent. Adding reranking cut them by 67 percent.
+
+Question 17.
+A retriever is called with k equal to 2 and a minimum score of 0.3. It scores five reviews, in stored order, as 0.18, 0.62, 0.05, 0.35, and 0.31. It sorts the reviews by score, keeps the top k, and then drops any below the minimum score. How many reviews does it return?
+
+The answer: 2. The reviews scoring 0.62 and 0.35.
+Sorted from highest, the scores are 0.62, 0.35, 0.31, 0.18, and 0.05. Keeping the top 2 leaves 0.62 and 0.35. Both are above 0.3, so neither is dropped.
+
+From the slides: retrieve up to 5 reviews above a minimum score. If nothing is relevant, say: Not enough reviews to answer, and do not call the model at all.
+Citations are validated. A citation that is not in the retrieved context, such as a made up review number R 999, or an answer with no citations at all, is rejected and routed to the fallback.
+
+Question 18.
+In LLM tool use, why is the application's own code described as the security checkpoint?
+
+The answer: the model only asks for a tool call. The application decides whether to run it, and sends back the result.
+
+Question 19.
+In a retrieval augmented generation pipeline, which step is done ahead of time during indexing rather than on every user request?
+
+The answer: splitting the reviews into chunks, embedding each chunk, and storing the vectors.
+
+From the slides, the pipeline has two phases. Ahead of time, during indexing: reviews are split into chunks, each chunk is turned into a vector, and the vectors go into a vector store. Then, on each question: retrieve the top k chunks, add them to the prompt, and generate a grounded answer that cites review IDs.
+
+Question 20.
+A team caches whole answers so that identical questions skip the model. After the team deploys a new question answering prompt version, users who ask previously seen questions still get answers in the old format. Which explanation best fits this evidence?
+
+The answer: the cache key leaves out the prompt version, so answers made by the old prompt are still being served.
+
+That is the end of Chapter 9. The big ideas: a normal stop does not mean valid output, so always validate, and fall back to keyword rules with a human review flag. Record the prompt version, the model, or the fallback with every result. Keep model calls in a service layer that can be tested with a fake. Treat prompts as versioned specifications, and test changes one at a time on a golden set. Prompt injection has no parameterized query defense. The model only requests tools; your code decides. And use retrieval only when the data does not fit in the prompt.

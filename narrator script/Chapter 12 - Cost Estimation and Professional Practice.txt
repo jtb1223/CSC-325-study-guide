@@ -1,0 +1,422 @@
+CSC 325 Final Review.
+Chapter 12: Cost Estimation and Professional Practice.
+
+This is one of the two most important chapters for the final. Each quiz question is read in full, followed by its correct answer, and then the facts from the lecture slides that back it up. Many questions involve arithmetic, so each calculation is read slowly, one step at a time.
+
+Chapter 12 had two lectures. The first covered software cost estimation and contract bidding: sizing, algorithmic models, uncertainty, and turning an estimate into a price. The second covered AI assisted estimation and professional practice: analogy, human sanity checks, ethics, licenses, and the obligations that come with AI assisted work. The running example is RoomBook, the campus study room booking service.
+
+Question 1.
+In the lecture's leave one out test on the public data set of completed projects, which findings were reported?
+
+The correct statements are:
+First, size adapted analogy was competitive with the naive baseline.
+Second, typical errors for every method were roughly 40 to 55 percent of actual effort.
+Third, plain analogy with one or with three neighbors had a higher median absolute error than always predicting the median of the other projects.
+
+The test used the Desharnais data set, 77 completed business projects. Each project was predicted from the other 76, so no method ever saw the project it was predicting.
+Here are the results, as median absolute error in hours, where lower is better.
+The naive baseline, which simply predicts the median of all other projects, had an error of 1,645 hours.
+Analogy with one neighbor had 2,177 hours.
+Analogy with three neighbors had 2,196 hours.
+Analogy with three neighbors, adapted for size, had 1,745 hours. It also had the best median percentage error, 41.1 percent, and the most predictions within 25 percent of the truth, 33.8 percent.
+So plain analogy was worse than the naive guess, and only the size adapted version was competitive.
+The rule to remember: any estimation method, human or AI, must be compared with a naive baseline on your own data before it is trusted.
+
+Question 2.
+An estimate supports a price of 427,000 dollars. The client's budget is 350,000 dollars, and a sales lead asks the estimator to change the estimate. Which response does the lecture identify as consistent with the Software Engineering Code of Ethics?
+
+The answer: keep the estimate, and offer options that fit the budget, such as less scope, a phased contract, or an openly stated lower confidence level.
+
+The lecture laid out three options.
+Option A, quietly lower the numbers. Adjust the productivity assumption until the total fits, and say nothing. This violates clauses 3.09 and 1.06 of the code. It is a deceptive estimate, and the overrun lands on the team and the client later.
+Option B, refuse to discuss it. Insist the estimate is final and walk away. This is honest but unhelpful, because the code also asks you to serve the client's legitimate interests.
+Option C, change the scope, not the estimate. Offer choices that fit 350,000 dollars: fewer features, a phased contract, or a lower confidence level, stated openly. This is consistent with the code.
+The principle: price is negotiable; the estimate is evidence. Negotiate scope, schedule, contract type, or confidence level, and record which one moved. Never change the evidence to match the desired answer.
+
+Know these clauses of the code. Clause 3.09 says to ensure realistic quantitative estimates of cost, scheduling, personnel, quality and outcomes, and to provide an uncertainty assessment of these estimates. Clause 1.06 says to avoid deception in all statements. Clause 2.05 says to keep confidential information confidential. Clause 5.05 says to ensure realistic estimates.
+A correction to the saved quiz answer: it cited principles 2 and 3, but the lecture cites clauses 3.09 and 1.06.
+
+Question 3.
+Using the IFPUG complexity matrices and weights from the lecture, what is the total unadjusted function point count of the two data functions in the image?
+
+The image listed two data functions. An internal logical file called Reservation, with 52 data element types and 3 record element types. And an external interface file called Registrar course feed, with 12 data element types and 1 record element type.
+
+The answer: 20.
+The Reservation file has 3 record element types, which falls in the 2 to 5 row, and 52 data element types, which falls in the 51 or more column. That cell is rated high. An internal logical file rated high is worth 15.
+The Registrar feed has 1 record element type and 12 data element types, which falls in the 1 to 19 column. That is rated low. An external interface file rated low is worth 5.
+15 plus 5 equals 20.
+
+Memorize the function point weights. There are five function types, each with a low, average, and high weight.
+Internal logical file, data the application maintains: 7, 10, and 15.
+External interface file, data another system maintains: 5, 7, and 10.
+External input, a process that brings data in and updates an internal file: 3, 4, and 6.
+External output, output with calculated or derived data, such as a report: 4, 5, and 7.
+External inquiry, retrieval and display with no calculation: 3, 4, and 6.
+
+Memorize the matrix for internal and external files. Rows are record element types; columns are data element types.
+With 1 record element type: 1 to 19 data elements is low, 20 to 50 is low, and 51 or more is average.
+With 2 to 5 record element types: 1 to 19 is low, 20 to 50 is average, and 51 or more is high.
+With 6 or more record element types: 1 to 19 is average, 20 to 50 is high, and 51 or more is high.
+
+The three counting terms. A data element type is a unique, user recognizable field. A file type referenced is a file that a transaction reads or updates. A record element type is a user recognizable subgroup inside a file.
+Function points are counted from requirements, before design, and they do not depend on the programming language. The standard is ISO IEC 20926.
+
+Question 4.
+The image summarizes a study of LLM story point estimates. For the best result shown, roughly what share of the variation in the team's story points is left unexplained?
+
+The image was a bar chart of the correlation between each model's estimates and the team's own story points. Four models were tested, each two ways: with no examples, and with five examples in the prompt. The values were:
+Kimi K2: 0.37 with no examples, and 0.44 with five examples.
+DeepSeek version 3.2: 0.40 with no examples, and 0.46 with five examples.
+Gemini Flash Lite: 0.24, and 0.34.
+GPT 5 nano: 0.27, and 0.34.
+Adding five examples improved every model. The best result was 0.46.
+
+The answer: about 79 percent.
+The share of variation a correlation explains is the correlation squared. 0.46 squared is about 0.21, or 21 percent explained. One minus 0.21 is 0.79, so about 79 percent is left unexplained.
+The trap answers come from forgetting to square: 54 percent and 46 percent use the correlation itself.
+
+From the slides, read the study like a reviewer. The study, by Shetty and others in 2026, tested four language models on 16 open source projects.
+What was measured: agreement with the team's own story points, not actual hours.
+Strength: a correlation of about 0.4 leaves over 80 percent of the variation unexplained.
+Data: the benchmark is public, so a model may have seen it during training.
+Rigor: the authors note the results lack statistical tests.
+A second warning came from requirements research in 2025. An AI chatbot conducting requirements interviews produced a project price when asked, even though it had no reliable basis for any calculation. Fluent numbers are not evidence.
+Conclusion: promising as a second opinion, not yet a substitute for calibrated data.
+
+Question 5.
+For one system, a team has these effort estimates: lines of code with history productivity, 13.4 person months; function points with history rate, 12.5 person months; locally calibrated COCOMO two, 13.1 person months; and COCOMO two with its default calibration, 29.6 person months. Which actions are consistent with the lecture?
+
+The correct statements are:
+First, combine the three calibrated estimates, which agree within about 8 percent.
+Second, explain the default calibration result, rather than averaging it in or silently deleting it.
+Third, treat the agreement as meaningful only because the three methods used independent inputs.
+
+This is called triangulation. Calibrated methods agree: the largest divided by the smallest is 1.08. The working estimate is their mean, 13.0 person months.
+The outlier is explained. The default model disagrees because of its data, which describes other organizations, eras, and tools, not because the system is different. Diagnose, then decide.
+Independence is the point. The lines of code path used the component experts, the function point path used the requirements, and COCOMO used a fitted equation. In the lecture's words: agreement between methods that share an error proves nothing.
+Many firms set a written spread threshold, for example 25 percent, that forces a review.
+The wrong options: reporting the lowest value to win the bid lets a business goal drive the estimate. And averaging all four to about 17 person months mixes in a number you have reason to distrust.
+
+Question 6.
+Which statements about responsible AI governance frameworks match the lecture?
+
+The correct statements are:
+First, the EU AI Act includes transparency duties, such as telling people they are dealing with AI.
+Second, organizations can be audited and certified against ISO IEC 42001.
+Third, the NIST AI Risk Management Framework has four functions: Govern, Map, Measure, and Manage.
+
+The three frameworks are a voluntary framework, a certifiable standard, and a binding law.
+The NIST AI Risk Management Framework, version 1.0, from 2023, is voluntary, not law. Its four functions are Govern, which covers policies, roles, and accountability; Map, which covers context and intended use; Measure, which tests and tracks risks; and Manage, which prioritizes and responds. Govern applies across the other three.
+ISO IEC 42001, from 2023, is a certifiable AI management system standard. Third party auditors can certify an organization against it, like the ISO quality and security standards.
+The EU AI Act, regulation 2024 slash 1689, as amended, is binding law with risk tiers. Unacceptable risk is prohibited. High risk carries strict conformity duties. The transparency tier means telling people they are dealing with AI and marking AI content. Minimal risk has no specific duties. So it does not apply the same obligations to every system.
+Its obligations phase in on published timetables that have been amended, so check the current dates in the official texts before advising anyone.
+
+Question 7.
+Using the IFPUG complexity matrices and weights from the lecture, what is the total unadjusted function point count of the four transactions in the image?
+
+The image listed four transactions.
+An external input called Join a room waitlist, with 7 data elements and 2 files referenced.
+An external input called Bulk import rooms from a file, with 18 data elements and 3 files referenced.
+An external output called Monthly no show summary, with 21 data elements and 2 files referenced.
+An external inquiry called Show a building's opening hours, with 4 data elements and 1 file referenced.
+
+The answer: 20.
+Join a waitlist is average, worth 4.
+Bulk import is high, worth 6.
+Monthly summary is high, worth 7.
+Opening hours is low, worth 3.
+4 plus 6 plus 7 plus 3 equals 20.
+
+Memorize the external input matrix. Rows are files referenced; columns are data elements.
+With 0 or 1 files: 1 to 4 data elements is low, 5 to 15 is low, and 16 or more is average.
+With 2 files: 1 to 4 is low, 5 to 15 is average, and 16 or more is high.
+With 3 or more files: 1 to 4 is average, 5 to 15 is high, and 16 or more is high.
+
+Memorize the external output and inquiry matrix.
+With 0 or 1 files: 1 to 5 data elements is low, 6 to 19 is low, and 20 or more is average.
+With 2 or 3 files: 1 to 5 is low, 6 to 19 is average, and 20 or more is high.
+With 4 or more files: 1 to 5 is average, 6 to 19 is high, and 20 or more is high.
+
+From the slides, RoomBook's full count found 29 functions, totaling 150 unadjusted function points. At 12.6 hours per function point, that is 1,893 hours, which divided by 152 hours per person month gives 12.5 person months. The create booking function rated high because it touches three files. Merge two of those files in the requirements and the count changes. Size depends on how the data model is described.
+The value adjustment factor is optional. The older procedure multiplied by 0.65 to 1.35 using 14 general system characteristics. It is not part of the ISO standard, and COCOMO two deliberately uses unadjusted function points. Two related methods: SNAP sizes non functional work separately, and COSMIC, ISO IEC 19761, counts data movements and has no adjustment factor.
+
+Question 8.
+Using the lecture's three point formulas, and assuming the components are independent, what are the total expected size and the total standard deviation for the components in the image?
+
+The image listed three components, each with an optimistic, most likely, and pessimistic size in lines of code.
+Room search: optimistic 200, most likely 400, pessimistic 900.
+Check in kiosk: optimistic 500, most likely 700, pessimistic 1,100.
+Admin reports: optimistic 300, most likely 500, pessimistic 700.
+
+The answer: expected size 1,683 lines of code, and standard deviation about 167.5 lines of code.
+
+The formulas. The expected value equals the optimistic value, plus 4 times the most likely value, plus the pessimistic value, all divided by 6. The standard deviation equals the pessimistic value minus the optimistic value, divided by 6.
+Room search: expected 200 plus 1,600 plus 900, which is 2,700, divided by 6, is 450. Its standard deviation is 700 divided by 6, about 116.7.
+Check in kiosk: expected 500 plus 2,800 plus 1,100, which is 4,400, divided by 6, is about 733.3. Its standard deviation is 600 divided by 6, which is 100.
+Admin reports: expected 300 plus 2,000 plus 700, which is 3,000, divided by 6, is 500. Its standard deviation is 400 divided by 6, about 66.7.
+Total expected: 450 plus 733.3 plus 500 is about 1,683.
+For independent components you do not add the standard deviations. You square each one, add the squares, and take the square root. 116.7 squared is about 13,611. 100 squared is 10,000. 66.7 squared is about 4,444. The sum is about 28,056, and its square root is about 167.5.
+
+The trap answers. 1,600 is the sum of the most likely values, which ignores the longer pessimistic tails. 283 adds the standard deviations directly, which would only be right if the components were perfectly correlated.
+From the slides: adding most likely values is biased low. For RoomBook, the most likely values summed to 7,750, but the expected values summed to 8,167, which is 5.1 percent higher, because pessimistic tails are longer than optimistic ones. The three values should come from the people who will build each component, estimated independently before discussion.
+
+Question 9.
+Using the lecture's license summary, which component in the image creates an obligation to offer source code, even though the service is never distributed as copies?
+
+The image listed four dependencies of a hosted service. T Z tools, under GPL 3.0 only. P D F sign, under AGPL 3.0 only, which the team modified and runs as part of the hosted service. Chart render, under Apache 2.0. And rest helpers, under MIT.
+
+The answer: P D F sign, under the AGPL 3.0 license.
+
+Know the license families.
+MIT is permissive. Keep the copyright and permission notice.
+BSD 3 clause is permissive. Keep the notices, and do not use contributors' names to endorse your product.
+Apache 2.0 is permissive. Keep the notices, state significant changes, and it includes an express patent grant.
+LGPL 3.0 is weak copyleft. Share changes to the library itself, and users must be able to replace it. Linking from proprietary code is possible.
+GPL 3.0 is strong copyleft. Release the whole combined work's source under the GPL. It is incompatible with closed distribution.
+AGPL 3.0 is network copyleft. The GPL duties are also triggered by offering the software over a network.
+For a hosted web application: GPL source duties are triggered only by distributing copies. The AGPL's network clause applies even when users only interact with it over a network.
+
+License compliance in practice. Put a one line SPDX license identifier in each file. SPDX is an ISO IEC standard, number 5962. Keep a software bill of materials, called an S BOM, in the SPDX or CycloneDX format. Run license scanners in the pipeline that fail the build on a disallowed license. Check AI suggestions, because assistants can reproduce public code. And have a human certify the code's origin, because a tool cannot take that responsibility. One copyleft snippet merged into a proprietary product can force either publishing the source or an expensive removal.
+
+Question 10.
+A new system is 10 thousand lines of code. Its scale factor ratings are in the image, all effort multipliers are nominal, and the default constant A, equal to 2.94, is used. What effort does COCOMO two predict?
+
+The image gave five scale factor ratings. Precedentedness rated high, worth 2.48. Development flexibility rated nominal, worth 3.04. Architecture and risk resolution rated low, worth 5.65. Team cohesion rated very high, worth 1.10. Process maturity rated nominal, worth 4.68.
+
+The answer: 35.3 person months.
+Step one, add the scale factors: 2.48 plus 3.04 plus 5.65 plus 1.10 plus 4.68 equals 16.95.
+Step two, compute the exponent. E equals 0.91 plus one hundredth of 16.95, which is 0.91 plus 0.1695, giving 1.0795.
+Step three, raise the size to that exponent. 10 to the power 1.0795 is about 12.01.
+Step four, multiply by A and the effort multipliers. All multipliers are nominal, which means 1. So 2.94 times 12.01 is about 35.3 person months.
+The trap answer, 29.4, comes from ignoring the scale factors and just multiplying 2.94 by 10.
+
+Memorize the COCOMO two equations.
+Effort in person months equals A, times size in thousands of lines of code raised to the power E, times the product of the effort multipliers.
+The exponent E equals B plus one hundredth of the sum of the scale factors.
+Schedule in months equals C times effort raised to the power F, where F equals D plus two tenths of E minus B.
+The defaults: A is 2.94, B is 0.91, C is 3.67, and D is 0.28. They come from the published calibration on 161 projects.
+The exponent ranges from 0.91, when all scale factors are extra high, to 1.226, when all are very low. An exponent above 1 means doubling the size more than doubles the effort. All nominal ratings give a scale factor sum of 18.97, and an exponent of 1.0997.
+
+Memorize the scale factor table. Each factor is listed from very low, to low, to nominal, to high, to very high, and extra high is always zero.
+Precedentedness: 6.20, 4.96, 3.72, 2.48, 1.24.
+Development flexibility: 5.07, 4.05, 3.04, 2.03, 1.01.
+Architecture and risk resolution: 7.07, 5.65, 4.24, 2.83, 1.41.
+Team cohesion: 5.48, 4.38, 3.29, 2.19, 1.10.
+Process maturity: 7.80, 6.24, 4.68, 3.12, 1.56.
+
+From the slides, RoomBook with the default model gave 29.6 person months. Calibrated to the firm's own five completed projects, the constant A became 1.30, which gave 13.1 person months. The default is 2.26 times higher because its calibration database describes other organizations, eras, and tools. The model's own manual recommends calibrating at least A and C to local data. Calibration fits A in log space: A equals the exponential of the mean of the natural log of actual effort divided by size raised to E, across completed projects.
+
+Question 11.
+A new system measures 180 unadjusted function points. Following the lecture's method, using the median hours per function point from the firm's history in the image, and the COCOMO two convention for hours per person month, what is the effort estimate?
+
+The image listed four completed projects. Alumni portal, 100 function points and 1,300 hours. Lab scheduler, 150 function points and 2,100 hours. Club finance app, 200 function points and 2,400 hours. Shuttle tracker, 120 function points and 1,680 hours.
+
+The answer: 16.0 person months.
+First, compute hours per function point for each project. Alumni portal: 1,300 divided by 100 is 13. Lab scheduler: 2,100 divided by 150 is 14. Club finance: 2,400 divided by 200 is 12. Shuttle tracker: 1,680 divided by 120 is 14.
+Sorted, the rates are 12, 13, 14, and 14. The median is halfway between 13 and 14, which is 13.5 hours per function point.
+180 function points times 13.5 is 2,430 hours.
+COCOMO two counts 152 hours in one person month. 2,430 divided by 152 is about 16.0 person months.
+The trap answer, 15.5, uses the pooled rate: all hours divided by all function points, 7,480 divided by 570, about 13.12. The lecture uses the median.
+
+From the slides: your most valuable estimating asset is your own project history, because industry benchmarks describe somebody else. RoomBook's history of five projects gave a median of 12.6 hours per function point, called the project delivery rate, and 608 lines of code per person month.
+Data hygiene decides whether history helps or misleads: count size the same way every time, record all effort including testing and rework, and record which phases the effort covers.
+
+Question 12.
+The registrar's office tells the team the booking system must be live before registration opens in four months. The project manager types four months into the estimate column of the plan. Using the lecture's vocabulary, what has happened?
+
+The answer: a target has been recorded as if it were an estimate.
+
+Know these three terms. An estimate is an analytical prediction of how much work a result will take, with its uncertainty. A target is a desired business outcome, such as live before registration opens. A commitment is a promise to deliver a defined result, by a date, for a price. The lecture says confusing a target with an estimate is the most common estimation failure.
+
+And four quantities that must never be mixed up.
+Effort is human labor, in person hours or person months.
+Duration is calendar time.
+Cost is what the work costs the supplier.
+Price is what the buyer pays: cost, plus reserves, plus margin.
+Effort is not duration. Effort divided by people does not give duration, because people must communicate. Among n people there are n times n minus 1, divided by 2, communication paths. Four people have 6 paths, and eight people have 28. This is the root of Brooks's law: adding people to a late software project makes it later.
+Productivity is always output divided by effort, never by duration.
+
+There are seven approaches to estimation. Five are engineering methods: expert judgment, analogy, algorithmic models, bottom up, and top down. Two are not estimates at all. Parkinson's approach says effort equals the resources available. Price to win says cost equals the buyer's budget.
+
+Question 13.
+A client wants a firm fixed price when only an approved product definition exists. According to the lecture's cone of uncertainty, what is the best case range at that milestone, and what does the lecture advise?
+
+The answer: half to double the eventual actual, a fourfold spread. Commit only after the cone has narrowed.
+
+Memorize the cone of uncertainty. These are best case ranges, as multiples of the eventual actual.
+At initial concept: one quarter to 4 times, a 16 fold spread.
+At approved product definition: one half to 2 times, a 4 fold spread.
+At requirements complete: 0.67 to 1.5 times, a 2.25 fold spread.
+At user interface design complete: 0.8 to 1.25 times, a 1.6 fold spread.
+At detailed design complete: 0.9 to 1.1 times, a 1.2 fold spread.
+Two cautions. First, the cone is a best case, and its own authors stress that results can easily be worse. Second, the cone narrows only when the team makes decisions and resolves unknowns, never merely because time passes.
+
+Question 14.
+Which statements about COCOMO two effort multipliers match the lecture?
+
+The correct statements are:
+First, the six personnel drivers together span roughly 17 times between best and worst ratings.
+Second, product complexity has the largest range of any single driver, about 2.38 times.
+Third, demanding 75 percent of the nominal schedule multiplies effort by 1.43.
+
+COCOMO two has 17 cost drivers. The ten with the largest range, from highest to lowest multiplier, are:
+Product complexity, 2.38 times, running from 0.73 to 1.74.
+Analyst capability, 2.00 times.
+Programmer capability, 1.76 times.
+Execution time limit, 1.63 times.
+Personnel continuity, 1.59 times.
+Required reliability, 1.54 times.
+Multisite development, 1.52 times.
+Documentation needs, 1.52 times.
+Application experience, 1.51 times.
+Use of software tools, 1.50 times.
+The largest group is people: the six personnel drivers together span 16.9 times. And schedule compression costs effort; it never reduces it.
+
+Question 15.
+Which statements about contract types match the lecture?
+
+The correct statements are:
+First, a phased fixed price moves cost risk to the supplier as the cone of uncertainty narrows.
+Second, under firm fixed price, the supplier absorbs any cost overrun.
+Third, under time and materials with a ceiling price, the buyer carries cost risk up to the ceiling.
+
+The principle: place each risk with the party best able to control it. Five contract types.
+Firm fixed price: one price agreed at signing. The supplier carries the cost risk. It fits when requirements are stable and well understood.
+Fixed price incentive: a target cost and profit, with overruns and underruns shared by formula up to a ceiling. The risk is shared. It fits when scope is clear but cost is uncertain.
+Time and materials: hourly rates for hours worked, usually with a ceiling. The buyer carries the risk up to the ceiling. It fits when scope cannot be estimated with confidence.
+Cost plus fee: allowable cost reimbursed, plus a fee. The buyer carries the risk. It fits research or high uncertainty, with strong buyer oversight.
+Phased fixed price: discovery on time and materials, and each later increment priced when it is defined. The risk moves to the supplier as the cone narrows. It fits iterative delivery of an evolving product.
+Match the contract to the cone. A fixed price before requirements are complete asks the supplier to absorb a 2 to 16 fold uncertainty. United States federal procurement codifies these types in part 16 of the Federal Acquisition Regulation.
+
+Question 16.
+What is the expected exposure of the risk register in the image, and which reserve does the lecture say should cover these risks?
+
+The image listed four risks, each with a probability and an impact in hours.
+Payment gateway sandbox unavailable: probability 0.40, impact 50 hours.
+Database migration fails: probability 0.10, impact 400 hours.
+Late user experience sign off: probability 0.25, impact 80 hours.
+Test environment outages: probability 0.50, impact 30 hours.
+
+The answer: 95 hours, covered by the contingency reserve, which the project manager controls.
+Exposure is probability times impact for each risk. 0.40 times 50 is 20. 0.10 times 400 is 40. 0.25 times 80 is 20. 0.50 times 30 is 15. The total is 95 hours. The trap answer, 560, just adds the impacts, as if every risk were certain to happen.
+
+The two reserves.
+The contingency reserve covers identified risks, called known unknowns. It is part of the project budget, and the project manager controls it.
+The management reserve covers unidentified risks, called unknown unknowns. It is held outside the project budget, and management releases it.
+Merging the two reserves makes overruns impossible to audit.
+For RoomBook, the risk register's exposure was 143 hours, about 19,400 dollars. The contingency reserve was set at the difference between the P80 and P50 cost, 24,900 dollars. The management reserve was the difference between P90 and P80, 14,000 dollars.
+
+Question 17.
+The commit message in the image was produced during an AI agent session for a Linux kernel patch. Under the kernel's policy as described in the lecture, which line is the problem?
+
+The image showed an eight line commit message. Line 6 was an Assisted by tag naming the AI tool. Line 7 was a Signed off by tag, added by the AI agent. Line 8 was a Reviewed by tag naming a human reviewer.
+
+The answer: line 7. An AI agent added a Signed off by tag, which only a human may add.
+
+From the slides: the Linux kernel's policy is to allow AI help, disclose it, and require human sign off. AI agents must not add the Signed off by tag, because only a human can certify the Developer Certificate of Origin and take responsibility. Contributions should carry an Assisted by tag naming the tools. The QEMU project, by contrast, declines contributions believed to include AI generated content, though other uses, such as researching an API, are allowed.
+In the lecture's demo, a commit by a student named Priya Shah disclosed AI help with an Assisted by tag, and git printed the tag's value back as LLM pytest.
+Policies evolve. The kernel's own tag format has already changed once, so read the project's current guide, and follow the strictest rule that applies to you.
+
+Question 18.
+A follow up dataset on AI coding tools reported a speedup of minus 18 percent, in the same notation in which the earlier randomized study reported that tasks took 19 percent longer. How does the lecture say to read and use this?
+
+The answer: as a point estimate of about 18 percent less time with AI, which its authors call unreliable. Measure your own team's delivery rate instead of applying a blanket discount.
+
+The three studies.
+Peng and others studied GitHub Copilot in a controlled experiment, on one HTTP server task in JavaScript. The group with AI finished 55.8 percent faster. The limit: it was a single, well defined, new code task.
+METR's first study was a randomized trial with 16 experienced developers on their own large open source repositories. Tasks took 19 percent longer with AI, while the developers estimated they were 20 percent faster. The limits: a small sample and the tools of that period.
+METR's follow up data covered 57 developers and over 800 tasks. The point estimate was 18 percent less time with AI, with a wide interval, and the authors call it unreliable because of selection effects.
+The lesson for estimating: never apply a blanket AI discount. Measure your own delivery rate with the tools you actually use. And a lesson in reading sources: several articles reported the follow up as a slowdown. In the authors' notation, minus 18 percent means 18 percent less time. Read the primary source.
+
+Question 19.
+In the lecture's AI assisted estimation workflow, which steps are assigned to humans?
+
+The correct statements are:
+First, recording an independent estimate before any AI output is seen.
+Second, verifying each analog and figure, and reconciling gaps with the independent estimate.
+Third, signing off and recording who decided, with which sources.
+
+The workflow has five steps.
+Step one, a human makes an independent estimate first, recorded before any AI output is seen.
+Step two, the AI assistant retrieves analogs from your own records, using retrieval augmented generation.
+Step three, the AI assistant drafts a breakdown: tasks, three point ranges, and a risk list.
+Step four, a human verifies and reconciles, checking each analog and figure and explaining gaps.
+Step five, a human signs off and records who decided, with which sources.
+Why estimate first: a number seen first becomes an anchor, and your own estimate is the control. Why retrieval instead of recall: a model answering from memory can invent benchmarks, while retrieval ties each claim to a record you can open. Why record provenance: later you must show which data, model, and prompt produced each number.
+
+Anchoring. A number seen first pulls later judgments toward it, even when people know it is irrelevant. Experiments with professional developers by Jorgensen and Grimstad in 2011 found that irrelevant or misleading information, such as a client's stated expectation, shifted their effort estimates. The controls that work: write your own estimate before opening AI output, reveal estimates at the same time in a group, as in planning poker, and remove irrelevant numbers, such as the budget, from material given to estimators. The trap: saying I only used the AI number as a starting point describes anchoring precisely.
+
+Seven failure modes of AI assisted estimates, each with its control.
+Fabricated evidence, such as a confident benchmark that does not exist. Control: open every cited source.
+False precision, such as 2,437 hours with no range. Control: require P50 and P80, and the assumptions.
+Wrong reference class, meaning analogs from a different domain or era. Control: check the features of every analog.
+Unit and definition drift, such as story points treated as hours. Control: state the unit and scope beside every number.
+Stale knowledge, such as old rates or tool versions. Control: use retrieval from current, dated sources.
+Confidential data leak, such as pasting rate cards into a public tool. Control: approved tools only.
+Automation bias, accepting output because the tool is usually right. Control: a named human signs, with recorded reasons.
+
+The eight sanity checks for any AI assisted estimate. Independence: was a human estimate recorded first? Provenance: can every figure be traced to a record? Baseline: does the method beat a naive baseline on your data? Definitions: same unit, scope, and phases as your history? Outliers: were extreme analogs inspected? Range: is it stated as P50 and P80? Assumptions: are they written beside the number? Accountability: which named person signs, and is AI use disclosed? A no is not a failure of the tool; it is information. An unchecked AI number should never reach a client.
+
+Question 20.
+Using size adapted analogy as in the lecture, which scales each analog's effort by the new size divided by the analog's size and then averages, what is the estimate for the new project in the image?
+
+The image listed two completed projects and a new one. Project P1 had size 100 and took 2,000 hours. Project P2 had size 200 and took 3,000 hours. The new project has size 150.
+
+The answer: 2,625 hours.
+Scale P1: 2,000 times 150 divided by 100 is 3,000 hours.
+Scale P2: 3,000 times 150 divided by 200 is 2,250 hours.
+The average of 3,000 and 2,250 is 2,625 hours.
+The traps: 2,500 is the plain average with no size adjustment, and 2,250 is P2's adjusted value alone.
+
+Estimation by analogy has five steps. Describe the new project's features that are known early. Normalize the features to a scale of 0 to 1, so no unit dominates. Retrieve the k completed projects at the smallest distance. Adapt their actual effort, for example by size ratio. Then review each analog, and record what was used and why.
+In the lecture's worked example on the Desharnais data, the three nearest analogs were projects 72, 51, and 53. Their plain mean was 6,566 hours, and the size adapted mean was 5,511 hours, with a 6.3 fold spread between them. Project 53 took 14,434 hours, over six times the closest analog, even though its features looked alike. Inspect before you average, and ask what made it expensive.
+
+The retrieval demo. A new ticket said: export bookings to PDF for administrators. Word based similarity ranked first a ticket about exporting bookings to a CSV file, with similarity 0.59, which took 6 hours. Second was a ticket about exporting bookings to a signed PDF with letterhead and an audit trail, similarity 0.44, which took 54 hours, nine times more. That second one was the truly similar work. Treat retrieval output as candidates, never as the estimate. The costly part, a signature, can hide in one word.
+
+Reference class forecasting, also called the outside view. Planners overrate the details of their own plan, which is called the planning fallacy. The fix has three steps: choose a reference class of comparable completed work, get the distribution of outcomes such as actual effort divided by estimated effort, and place the new project in that distribution and adjust deliberately. AI can assemble the reference class quickly, but choosing it remains a human decision.
+
+That completes the quiz. Now, the remaining lecture material that you should also know.
+
+Lines of code. The same 19 line file gives three different sizes. It has 10 logical statements, 12 non blank, non comment lines, and 19 physical lines. COCOMO two counts logical source statements, and excludes comments, blank lines, and off the shelf libraries. Lines of code are objective and automatable once code exists, but they are unknown before the code exists, and they reward verbose code.
+
+Schedule. For RoomBook, the calibrated schedule exponent F was 0.3179, the schedule was 8.3 months, and average staffing, effort divided by schedule, was about 1.6 people.
+
+Monte Carlo simulation. The lecture simulated 100,000 projects, varying component sizes, productivity, and four risk events. The results: the P50, where half of outcomes fall below, was 2,173 hours. The P80 was 2,356 hours. The P90 was 2,459 hours. The single point estimate of 2,042 hours was met in only 25 percent of trials. And when component sizes move together, the gap between P80 and P50 grows from 182 hours to 335 hours.
+
+From salary to bill rate. Salary is the smallest number in the chain, and bidding from salary books a loss on day one.
+Start with an annual salary of 110,000 dollars.
+Benefits are 30 percent of total compensation, which works out to 47,143 dollars.
+Total compensation is therefore 157,143 dollars.
+Overhead, for facilities, IT, and administration, is 35 percent of compensation, which is 55,000 dollars.
+The annual cost to the firm is 212,143 dollars, which is 1.93 times the salary.
+Billable hours are 2,080 times 75 percent utilization, which is 1,560 hours.
+The cost rate is 212,143 divided by 1,560, about 136 dollars per hour.
+The bill rate is the cost rate divided by one minus a 25 percent margin, about 181 dollars per hour.
+If utilization is 65 percent instead of 75, the cost rate rises 15.4 percent.
+Across United States private industry, wages are about 70 percent of employer compensation cost and benefits about 30 percent. Thirty percent of compensation is about 43 percent of salary.
+Margin is not markup. A 25 percent margin on price is a 33.3 percent markup on cost. Confusing the two silently cuts profit by a quarter.
+
+Assembling the RoomBook bid. The P50 cost is 2,173 hours times 136 dollars, about 295,500 dollars. Add the contingency reserve of 24,900 dollars to reach the P80 cost of 320,400 dollars, the cost the firm will cover four times in five. Add a margin of 106,800 dollars, so that margin is 25 percent of price. The bid price is 427,000 dollars. The management reserve of 14,000 dollars is held by management, outside the price.
+Pricing from the single point estimate would give 370,000 dollars, which is 57,000 dollars lower, built on a cost that is met in only 25 percent of simulated outcomes.
+A defensible bid states its confidence level, here P80, its assumptions, and what is excluded.
+
+The winner's curse. Picture a simulation where several firms each estimate the same project, whose true cost is 100, with honest, unbiased error, and the lowest bid wins. As the number of bidders rises from 1 to 8, the median winning estimate falls: 100 with one bidder, then 90, 85, 82, 80, 78, 77, and 76 with eight bidders. With five honest bidders, the winner's estimate is typically 20 percent too low, and below the true cost in 97 percent of competitions. This is not dishonesty; it is selection. Choosing the lowest of several noisy estimates selects the most optimistic one.
+The defenses: bid from your P80, not your point estimate. Widen your estimate when competition is fierce. Prefer contracts that share risk. And treat price to win as a business decision recorded in writing, never as an estimate.
+
+Bidding playbooks. An established firm has years of calibrated history, rate cards, a bid team, and legal review. Its tactics: two or three independent methods, price from P80, fixed price only after requirements are complete, and a pre agreed change control rate card. Its risk: heavy process makes bids slow, and leaner competitors undercut it.
+A new venture has no history of its own. It substitutes public data sets as a reference class, independent expert panels, and a short paid prototype to measure real productivity. Its tactics: time and materials with a ceiling, or phased fixed price, showing the client the distribution, and never accepting unlimited liability. Its risk: one overrun can exhaust the firm's cash.
+Common to both: write down every assumption and exclusion, price changes from a rate card agreed in advance, and compare actual effort with the estimate after delivery.
+
+Intellectual property, and what AI output changes. Copyright covers original expression automatically. A patent covers a novel, non obvious invention, if granted. A trade secret covers valuable information kept confidential, such as rate cards and estimation data. A contract sets ownership terms between parties.
+In the United States, copyright requires a human author. A federal appeals court upheld this for an autonomously generated work in Thaler versus Perlmutter in 2025, and the Supreme Court declined review in 2026. Human selection, arrangement, and modification can still be protected. So purely AI generated code may have no owner to enforce rights. Agree ownership, warranties, and AI use terms in the contract before work starts, and keep records showing meaningful human authorship and review.
+
+Confidential data and AI tools. There are four data classes.
+Public data, such as published documentation, can go to any approved tool.
+Internal data, such as anonymized historical metrics, can go to approved enterprise tools.
+Confidential data, such as client requirements, rate cards, margins, and bids, can go only to tools contracted to exclude training and limit retention.
+Restricted data, such as personal data, credentials, and security details, can go to no tool unless specifically authorized.
+The obligations stack: a non disclosure agreement, the employer's data policy, privacy law, and code clause 2.05. The practical rule: classify first, then choose the tool. If you would not email it to a stranger, do not paste it into an unapproved assistant.
+
+Licensure. In the United States, the professional engineer exam for software was discontinued after five offerings drew 81 candidates in total, according to a 2018 NCEES notice. Professional obligations come from codes of ethics, contracts, employers, and sector rules. The ACM and IEEE Software Engineering Code of Ethics has eight principles: public, client and employer, product, judgment, management, profession, colleagues, and self.
+
+That is the end of Chapter 12. The big ideas: separate estimates from targets and commitments, and price from cost. Size first, with written counting rules. Calibrate every model to your own history. Triangulate with independent methods. Bid from a distribution, at P80, with named reserves. Choose the contract that puts each risk where it can be controlled, and beware the winner's curse. With AI: estimate first, then consult the tool, test against a naive baseline, and keep a named human accountable. Know the license of everything you ship, protect confidential data, and disclose AI assistance.

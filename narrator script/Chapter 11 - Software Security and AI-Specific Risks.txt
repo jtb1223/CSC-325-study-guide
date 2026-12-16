@@ -1,0 +1,174 @@
+CSC 325 Final Review.
+Chapter 11: Software Security and AI-Specific Risks.
+
+Each quiz question is read in full, followed by its correct answer, and then the facts from the lecture slides that back it up. The running example is the Brightline Electronics review service and its AI assistant.
+
+Question 1.
+A signup form collects customers' phone numbers, but no feature uses them. The threat model flags that the numbers could leak. Which response is best supported?
+
+The answer: stop collecting phone numbers. That removes the risk entirely, at the lowest cost.
+
+From the slides, there are four ways to respond to a risk.
+Fix it: add a check, and close the gap.
+Remove it: don't collect the data, or don't offer the feature. This is often the cheapest answer, and the most overlooked.
+Pass it on: let a provider or an insurer carry it. But remember, you can hand off the work, not the responsibility.
+Accept it: write it down, name who owns it, and set a date to look at it again.
+All four are legitimate engineering decisions. Only silence isn't.
+
+Question 2.
+A program builds a lookup by joining the text, find the review where id equals, with whatever the user typed, and the whole string is read as one instruction. A user types: R 310 or 1 equals 1. What does the lookup return?
+
+The answer: every review, because the added condition, 1 equals 1, is true for every review checked.
+
+From the slides: you built a sentence out of two pieces: what you meant to say, and what the user typed. The fix is to send the instruction and the data separately. That is a parameterized query.
+
+Question 3.
+Why does a successful login not guarantee that a request for a particular record should be allowed?
+
+The answer: a login answers who the user is, not whether that user may access that specific record.
+
+From the slides: being known is not the same as being permitted. The example: can one customer read another customer's order? Nobody checked. The fix is proved by a test, named: a customer cannot read another customer's order.
+
+Question 4.
+Which set lists the three questions to ask wherever something crosses into a system from outside the part you control?
+
+The answer: who is this, what are they allowed to do, and what exactly are they sending.
+These correspond to authentication, authorization, and checking the input itself.
+From the slides: every security control you have ever heard of is one of these three, answered well or answered badly.
+
+Question 5.
+An online store lets sellers enter a web address for a product image, and the store's server fetches the image. A seller enters an address that only works inside the company's internal network, and the server returns what it found there. Which mechanism does this example show?
+
+The answer: the user steers the system into using access that the user does not have. This attack is called server side request forgery.
+
+Question 6.
+A staff dashboard checks that the staff member may see a review, then sends back the full review record, including the customer's email address, which the dashboard never displays. Which of the six threat modeling questions catches this?
+
+The answer: could something private leak out?
+
+From the slides, there are six things to ask about every piece of a system. The industry shorthand for them is STRIDE.
+One: could someone pretend to be someone else here?
+Two: could someone change something they shouldn't?
+Three: could someone do something and then deny it?
+Four: could something private leak out?
+Five: could someone break it, or make it too slow to use?
+Six: could someone get more power than they should have?
+Ask all six about every piece. The point is that it's mechanical: it finds what intuition skips.
+
+Question 7.
+Which statement best defines a vulnerability in software?
+
+The answer: an assumption the software is built on that someone else gets to break.
+From the slides: finding your own assumptions is the skill.
+
+Question 8.
+After a threat model produces a list of risks, which four responses are all legitimate engineering decisions?
+
+The answer: fix it, remove it, pass it on, or accept it. These are the same four described in question 1.
+
+From the slides: prioritize where likelihood and impact are both high. The output of a threat model is decisions, not observations. And threat models go stale whenever the design changes.
+
+Question 9.
+A campus room booking site publishes a public calendar showing which person booked which room and at what time. The feature works exactly as specified. Which analysis best identifies the risk?
+
+The answer: it publishes where named people will physically be. That is private data leaking out, even though the feature works as designed.
+
+Question 10.
+Why does a passing test suite fail to show that a system is free of security problems?
+
+The answer: tests check only what the developers thought to test. Security problems live in what nobody imagined.
+
+Question 11.
+An AI assistant reviews a feature's design and returns twelve security findings. A teammate proposes reporting all twelve as completed security work. Which response is best supported?
+
+The answer: use the list for breadth, then rank it, and close the top finding with evidence.
+From the slides: anyone can list problems. Ranking them is the job.
+
+Question 12.
+Customer reviews often contain names and order numbers, and the full review text is sent to an outside model provider. Which response is best supported?
+
+The answer: redact names and order numbers before sending, so that data never leaves at all.
+
+From the slides: strip what you don't need, and redact before sending. This addresses the risk of what leaves, which the industry list labels as Sensitive Information Disclosure, number 2 on the OWASP list for language model applications.
+
+Question 13.
+A team lists four claims about its AI feature's security. Which claim does not depend on the model cooperating?
+
+The answer: the feature cannot reach private data, so an injection gives a wrong answer.
+
+From the slides, honest claims do not depend on the model. Three examples of honest claims:
+The feature cannot reach private data, so an injection is a wrong answer, not a leak.
+The output is always rendered as text, so unchecked output cannot execute.
+A person approves anything that costs money.
+Dishonest claims depend on the model cooperating. Three examples of dishonest claims:
+We prompt the model not to follow injected instructions.
+We filter malicious inputs.
+We tested it and it was fine.
+
+Question 14.
+An agent's code accepts tool requests only through an allowlist containing a single tool, called search reviews. After reading a planted review, the model requests a tool named send email, with a report attached. What happens?
+
+The answer: an error is returned and nothing is sent, because send email is not in the allowlist.
+
+From the slides: the model asks, and your code decides. This risk is called Excessive Agency, number 3 in the 2026 numbering. The same successful injection is a nuisance or a catastrophe, depending on what the model is allowed to do.
+
+Question 15.
+Why can't the fix of sending the instruction and the data separately be applied to a language model?
+
+The answer: instructions and data arrive in one stream of words, with nothing marking where each came from.
+
+From the slides: the model has one wire, so the fix from the first lecture is unavailable, and everything else is layering. Delimiters are a hint to the model. Output checks are a decision by your code. Only one of those is a control.
+
+Question 16.
+A team's mitigation record lists, under what's left: None, all risks addressed. Which judgment is best supported?
+
+The answer: it is incomplete. No fix removes the risk completely, so the remaining gap must be named.
+
+From the slides: field six is not a confession. The last field, what's left, is the one that marks professional work.
+
+Question 17.
+A help desk assistant reads incoming emails from customers, can look up any customer's account details, and can only display its answers on the support agent's own screen. Which legs of the three part test does it have?
+
+The answer: private data and untrusted content, but no way to send things out.
+
+From the slides, the three part test is also called the lethal trifecta, from Willison in 2025. Its three legs are:
+One, access to private data.
+Two, exposure to untrusted content.
+Three, a way to send things out.
+All three in one system is exploitable. Keep the other two off, and an injection stays a wrong answer instead of a breach.
+
+Question 18.
+In an incident, a planted review steers an assistant's answer, and that answer is inserted unchecked into a staff page, where a script in it runs. Which analysis best describes the role of each risk?
+
+The answer: injection put the attacker's words in; trusting the output gave them an effect.
+
+From the slides: the control is to encode for the destination. The answer is text, not markup. This risk is called Improper Output Handling.
+
+Question 19.
+Which list gives the six fields of a complete mitigation record?
+
+The answer: which risk, the scenario, the control, where it lives, the evidence, and what's left.
+
+Here is the Brightline example for each field.
+One, which risk: named, with its industry label.
+Two, the scenario: who does what, concretely.
+Three, the control: validated citations, and the answer rendered as text, never as markup.
+Four, where it lives: the citation check in the review service's answer function, and escaping in the dashboard template.
+Five, the evidence: a test that would have failed before the fix.
+Six, what's left: the free text summary can still be influenced.
+From the slides: saying we're aware of prompt injection is not a mitigation. Six filled in fields is.
+
+Question 20.
+Among the outside components of an AI review feature, who controls the reviews stored in the store's own database?
+
+The answer: the customers, because they are the ones who write the reviews.
+Note a correction: the saved quiz answer said the developers, but the lecture says otherwise.
+
+From the slides, here is who controls each outside component.
+The model is controlled by the provider, and it can change under you.
+The client library is controlled by whoever publishes it.
+A tool server you installed is controlled by whoever wrote it, and it runs with your privileges.
+The reviews in your own store are controlled by your customers.
+The database is yours, but its content is written by outsiders, so stored reviews are untrusted input. This is how a planted review reaches the model.
+
+That is the end of Chapter 11. The big ideas: a vulnerability is a broken assumption. At every boundary, ask who is this, what may they do, and what are they sending. Use the six STRIDE questions mechanically. Respond to each risk by fixing, removing, passing on, or accepting it, never silence. A language model has one wire for instructions and data, so prompt injection cannot be fully prevented. Make honest claims that do not depend on the model, keep tools on an allowlist, never let all three legs of the lethal trifecta meet, treat model output as text, and always name what's left.
