@@ -13,10 +13,12 @@ then checks the conversion against the PDFs, fixes it, and builds the study mate
 | 3 | Fix everything the check found                                   | ✅ Done        |
 | 4 | Write a study guide for each module                              | ✅ Done        |
 | 5 | Collect past quizzes and label each one with its chapter         | ✅ Done        |
-| 6 | Write a final full review across Modules 8–13                    | ⏳ Next        |
+| 6 | Write a final full review across Modules 8–13                    | ✅ Done        |
 
 ## What's in the repo
 
+- [`final-review/CSC 325 Final Review.md`](final-review/CSC%20325%20Final%20Review.md): **the final review**. Every quiz
+  question with only its correct answer, plus the slide facts behind it. Chapters 8 and 12 come first, in the most detail.
 - [`completed/`](completed/): the cleaned-up lecture notes, one Markdown file per lecture
 - [`study-guides/`](study-guides/): one detailed study guide per module (8–13), covering both lectures, with a glossary,
   numbers to memorize, and self-check questions
@@ -83,6 +85,8 @@ copy of Chapter 9's Question 19.
   - Ch 12 Q18: the "authors call it unreliable" detail is confirmed by the lecture.
   - Ch 13 Q4: statement 3 is also correct, so the answer is 1, 2 and 3. The lecture says the one line
     not covered was the default clock call.
+  - Ch 11 Q20: the saved answer ("the developers") is wrong. The lecture's "Who controls it" table says the reviews in
+    your own store are controlled by **your customers**.
   - Ch 13 Q5 appears twice. The first copy says it can't see the code; the second gives the right
     answer, Line 9.
 
