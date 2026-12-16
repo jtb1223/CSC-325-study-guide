@@ -1,0 +1,253 @@
+CSC 325 STUDY GUIDE: PDF-TO-MARKDOWN CONVERSION LOSS REPORT
+============================================================
+Compared: 11 PDFs in "Downloads\chapters 8-13 final review pdfs"
+     vs:  11 markdown files in "CSC-325-study-guide\completed"
+
+How the check was done
+----------------------
+1. I pulled the text out of every PDF with pdftotext, both in reading order and in layout mode.
+2. Every run of PDF text was matched against the markdown by word sequence. A run counted
+   as covered if its 4-word sequences appear anywhere in the markdown. Repeated slide
+   headers and footers were ignored, and so were tables whose words were all present but
+   in a different order.
+3. Every code identifier containing "_" was checked against the markdown.
+4. Every word in the markdown that appears nowhere in the matching PDF was flagged, to
+   catch garbled or broken words.
+5. Each item below was then checked by hand against both files.
+
+Overall: no slides or sections are missing. Word counts match closely (41,132 words in
+the PDFs, 42,479 in the markdown, the extra being table formatting). The losses are
+small but real. There are five kinds:
+  A. Underscores removed from code identifiers (the markdown treated _..._ as italics)
+  B. Sentences, callout boxes, or code annotations dropped completely
+  C. Words with letters cut off (mostly text from diagrams and charts)
+  D. A table whose checkmarks were lost
+  E. Chart labels and values cut off
+
+Note: page images could not be rendered on this machine, so where a chart's label is
+clipped even in the PDF's own text layer, the full label below is reconstructed and
+marked [reconstructed].
+
+
+====================================================================================
+MODULE 08 LECTURE 1: CI/CD with GitHub Actions
+====================================================================================
+[A] Underscores stripped from code (merge-conflict example, slides 3-4):
+    PDF:  MAX_HOURS = 2
+          def exceeds_limit(start, end):
+          def test_three_hours_is_refused():
+          def test_one_hour_is_fine():
+          assert not exceeds_limit(T(9), T(10))
+          return (end - start).total_seconds() / 3600
+    MD:   MAXHOURS, exceedslimit, testthreehoursisrefused, testonehourisfine,
+          totalseconds()
+[A] "MONGODB_URI" appears as "MONGODBURI" (pipeline file list and the YAML env block).
+[A] "test_rules.py" appears as "testrules" in the "break a test on purpose" exercise.
+
+[B] Two line-number annotations on the multi-stage pipeline YAML (package/deploy jobs)
+    are missing. Annotations 59, 63 and 77 survived; these two did not:
+      66  The artifact is named by commit SHA: one candidate per commit, never overwritten.
+      72  Refers to a configured environment, the hook for protection rules (next slide).
+
+[C] Stray heading "## IOOOOOOOOOOC" in the markdown. This is junk left over from the
+    git-graph diagram, not real content. Safe to delete.
+
+
+====================================================================================
+MODULE 08 LECTURE 2: DevSecOps & Branch Protection
+====================================================================================
+[A] Flaky-test example: "free_rooms" appears as "freerooms" in one place, and
+    "first_free" appears as "firstfree" in the test.
+[A] "DJANGO_SECURE" appears as "DJANGOSECURE" in the security workflow YAML.
+
+[B] "The real fix is in the product code" diff lost its +/- markers and the new
+    line of code. The PDF shows:
+      - """Suggest one free room to the user."""
+      - return next(iter(free_rooms))
+      + """Suggest one free room: the lowest room number."""
+      + return min(free_rooms)
+    The markdown has the old line and the new docstring with no -/+ markers,
+    and is missing "return min(free_rooms)" entirely. This is the actual fix.
+
+
+====================================================================================
+MODULE 09 LECTURE 1: Adding an LLM to Your Application
+====================================================================================
+[B] Checkmark callout on the Structured Output slide is missing:
+      "✓ Tested: rejects bad JSON, arrays, unknown sentiments, 0 or 4+ topics,
+       unknown or non-string topics."
+
+[C] Prompt-anatomy slide, "Techniques named in vendor guidance", is garbled:
+      PDF: Clarity & examples · XML structuring · Role prompting ·
+           Letting the model think · Prompt chaining
+      MD:  "• Role pro" / "Letting the m" / "nk Prompt chaining"
+[C] Checklist row garbled:
+      PDF: "3  stop_reason checked?  Allowlists + topic count?"
+      MD:  "3 3 tp\_reasock? Allowlists + n che ed to so pic count?"
+
+[minor] Section labels such as "Part A · Mental model", "Part B · Robustness" and
+    "Part C · Rewrite clinic" (the small tags above each slide title) were dropped.
+    The slide titles themselves are present.
+
+
+====================================================================================
+MODULE 09 LECTURE 2: RAG, Agents & MCP, Safe Fallbacks
+====================================================================================
+[A] "__name__" (as in  if __name__ == "__main__":) lost its underscores.
+
+[C] Letters missing from words, but the meaning can still be recovered:
+      "B uilding AI-Powered Features"            -> Building AI-Powered Features
+      "DB ere vectors live ... eg Wh .., MongoDB" -> DB  Where vectors live: a database
+                                                     with vector search, e.g., MongoDB
+                                                     Atlas Vector Search or pgvector.
+      "! o Yur code is the security checkpoint." -> ! Your code is the security checkpoint.
+      "th W orkflow first ... MCP is e plug"     -> Workflow first: The model asks, your
+                                                     code decides; MCP is the plug
+      "Budgets: Lency, ... enforced in at code"  -> Budgets: Latency, tokens, steps,
+                                                     spend, rate: enforced in code
+      "humans d ecide"                           -> humans decide
+
+[minor] Slide tag "Bridge from Lecture 1" was dropped. The bridge content itself is present.
+
+
+====================================================================================
+MODULE 10 LECTURE 1: Non-determinism, Quality, and Metrics
+====================================================================================
+[B] Research quote missing from the "deterministic shell" / testing-layers slide:
+      "Practitioners interviewed about LLM-assisted testing stressed 'human oversight
+       and careful validation' (Santana et al., 2025)."
+    (The Santana reference is still in the bibliography. Only the quote in the
+    slide body is gone.)
+
+
+====================================================================================
+MODULE 10 LECTURE 2: Evals, Harness, and Beyond Tests
+====================================================================================
+[C] Minor garbling:
+      "Compare to b seline"  -> Compare to baseline   (eval-harness flow diagram)
+      "Pt CD"                -> Part C–D               (learning-goals table)
+      "contextfaithfulness"  -> context-faithfulness   (promptfoo assertions list)
+No content lost.
+
+
+====================================================================================
+MODULE 11 LECTURE 1: Designing Software That Expects an Attacker
+====================================================================================
+[B] The "If you read one thing" heading survived, but the recommendation under it
+    is gone:
+      "Adam Shostack, Threat Modeling: Designing for Security. Chapter 1 is enough to
+       change how you look at a design."
+
+[C] Wrap-up callout is garbled to the point of being unreadable:
+      PDF: "★ Anyone can list problems. Ranking them is the job.
+            The 'because' half is the professional skill."
+      MD:  "★ Anyone can st proems. Ranng tem s te jo. h“b” hlf ihfil kill"
+[C] Key-idea line broken across two lines with letters missing:
+      PDF: "1  A vulnerability is an assumption someone else gets to break. Finding your
+            own assumptions is the skill."
+      MD:  "A lnerability is an assumption ... is the" / "1 vu skill."
+[C] Data-flow diagram labels clipped: "review se" (review service),
+    "Maya ogin" (Maya's staff login).
+
+[minor] The running-example banner "Example · Maya Chen, Store Operations Manager,
+    Brightline Electronics (fictional)" appears on many PDF slides and nowhere in this
+    markdown file. Maya is still referred to in the body text.
+
+
+====================================================================================
+MODULE 11 LECTURE 2: Security Risks Specific to AI Features
+====================================================================================
+[D] "Which Pattern for Which Risk" table (slide 15): most checkmarks were lost and
+    the ones that remain are in the wrong cells. Markdown has only 5 marks, and
+    rows 3-4 are empty. Correct table, from the PDF:
+
+      Risk                          | Least privilege | Input filtering | Output filtering | Human loop
+      ------------------------------|-----------------|-----------------|------------------|-----------
+      Instructions arrive as data   |       ✓✓        |       ✓         |       ✓✓         |     ✓
+      You trust what the model says |       —         |       —         |       ✓✓✓        |     ✓
+      What you installed            |       ✓✓        |       —         |       ✓          |     —
+      What leaves                   |       ✓✓        |       ✓✓✓       |       —          |     —
+
+      ★ No row has a single answer. Every row has at least two. That is what
+        "layered" means in practice.
+
+    The star note is also missing from the markdown, which has a bare "★" after
+    the table.
+
+[C] "3 Did tell the customer this pe we hapns?" -> "3 Did we tell the customer this happens?"
+
+[minor] Slide tags dropped: "The contract", "Why this is different", "The multiplier",
+    "Risk 1 of 4", and others. Their slide content is present.
+
+
+====================================================================================
+MODULE 12 LECTURE 1: Software Cost Estimation and Contract Bidding
+====================================================================================
+[A] Logical-vs-physical SLOC code sample lost underscores:
+      overlaps(a_start, a_end, b_start, b_end)  -> overlaps(astart, aend, bstart, bend)
+      def can_book(room, start, end, existing)  -> def canbook(...)
+      if end - start > MAX_LENGTH:              -> MAXLENGTH
+[C] The callout labels on that code sample are clipped: "atements" (Logical statements),
+    "sical lines" (Physical lines).
+
+[E] "Effort multipliers: what moves the number most" chart. Labels and two values
+    are cut off in the markdown:
+      MD label / value            Should be
+      "duct complexity"   2.38×   Product complexity          2.38×
+      "nalyst capability" .00×    Analyst capability          2.00×   <- value lost
+      "mmer capability"   .76×    Programmer capability       1.76×   <- value lost
+      "ution-time limit"  1.63×   Execution-time limit        1.63×  [reconstructed]
+      "onnel continuity"  1.59×   Personnel continuity        1.59×  [reconstructed]
+      "uired reliability" 1.54×   Required reliability        1.54×  [reconstructed]
+      "te development"    1.52×   Multisite development       1.52×  [reconstructed]
+      "entation needs"    1.52×   Documentation needs         1.52×  [reconstructed]
+      "tion experience"   1.51×   Application experience      1.51×  [reconstructed]
+      "f software tools"  1.50×   Use of software tools       1.50×  [reconstructed]
+[E] COCOMO calibration chart labels clipped: "lt calibration" (Default calibration),
+    "lly calibrated" (Fully calibrated).
+
+
+====================================================================================
+MODULE 12 LECTURE 2: AI-Assisted Estimation and Professional Practice
+====================================================================================
+No losses found.
+
+
+====================================================================================
+MODULE 13 LECTURES 1 & 2: Maintenance, Technical Debt, and Refactoring
+====================================================================================
+[A] Underscores stripped throughout the legacy/refactored check() code:
+      IN_PAST -> INPAST        TOO_LONG -> TOOLONG       MAX_UPCOMING -> MAXUPCOMING
+      override_limit -> overridelimit                    _upcoming -> upcoming
+      _active -> active        _conflict -> conflict     _weekend_blocked -> weekendblocked
+      tests/test_policy_characterization.py -> testpolicycharacterization
+
+[B] Hotspot-chart side box missing completely:
+      Read it honestly
+      "The top three files hold 59.2% of commits, but also 50.5% of the code. It is the
+       product of churn and complexity that singles out one file."
+      How each point was computed
+        git log --follow --format=%H \ -- FILE | wc -l
+        radon cc -s -t FILE
+
+[B] Characterization-test callout missing completely:
+      Characterization, not correction
+      "A characterization test records what the code does, not what it should do.
+       Surprises are written down and raised with the product owner, not fixed in
+       passing."
+
+
+====================================================================================
+QUICK PRIORITY LIST (fix these first for studying)
+====================================================================================
+ 1. M11 L2: "Which Pattern for Which Risk" table, rebuilt above.
+ 2. M13:    "Read it honestly" box (59.2% / 50.5%, churn × complexity) and the
+            "Characterization, not correction" definition.
+ 3. M8 L2:  the actual fix line "return min(free_rooms)" and the diff markers.
+ 4. M12 L1: effort-multiplier chart labels, plus the lost values 2.00× and 1.76×.
+ 5. M11 L1: "Anyone can list problems. Ranking them is the job." and the Shostack
+            recommendation.
+ 6. M9 L1:  the prompting techniques list and the "Tested: rejects..." callout.
+ 7. M10 L1: Santana et al. quote.
+ 8. M8 L1:  annotations 66 and 72 on the pipeline YAML.
+ 9. All:    underscores in code identifiers (M8 L1, M8 L2, M9 L2, M12 L1, M13).
