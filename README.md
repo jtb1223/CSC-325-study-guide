@@ -12,7 +12,8 @@ then checks the conversion against the PDFs, fixes it, and builds the study mate
 | 2 | Check the conversion against the PDFs for lost or broken content | ✅ Done        |
 | 3 | Fix everything the check found                                   | ✅ Done        |
 | 4 | Write a study guide for each module                              | ✅ Done        |
-| 5 | Write a final full review across Modules 8–13                    | ⏳ Next        |
+| 5 | Collect past quizzes and label each one with its chapter         | ✅ Done        |
+| 6 | Write a final full review across Modules 8–13                    | ⏳ Next        |
 
 ## What's in the repo
 
@@ -23,6 +24,9 @@ then checks the conversion against the PDFs, fixes it, and builds the study mate
   - `find_missing_text.py`, `find_stripped_underscores.py`, `find_garbled_words.py`: compare a lecture PDF
     with its Markdown conversion
   - `check_guide_coverage.py`: checks that a study guide didn't drop anything from its lecture notes
+- [`unknown chapter quizzes.txt`](unknown%20chapter%20quizzes.txt): completed past quizzes, one per chapter,
+  each labeled with its chapter at the top (see "Past quizzes" below)
+- [`images for chapter 13 review/`](images%20for%20chapter%2013%20review/): the pictures that go with the Chapter 13 quiz
 - [`conversion_loss_report.txt`](conversion_loss_report.txt): everything the conversion lost
   or garbled, file by file, and how each item was checked. All of it is now fixed.
 
@@ -41,6 +45,46 @@ then checks the conversion against the PDFs, fixes it, and builds the study mate
 | 12     | 1       | Software Cost Estimation and Contract Bidding                            |
 | 12     | 2       | AI-Assisted Estimation and Professional Practice                         |
 | 13     | 1–2     | Software Maintenance, Technical Debt, and Refactoring                    |
+
+## Past quizzes
+
+[`unknown chapter quizzes.txt`](unknown%20chapter%20quizzes.txt) holds one completed quiz per chapter,
+with each question's options and a worked answer. The quizzes came without chapter names, so each one
+was matched to a chapter by its content and labeled with a `CHAPTER` line at the top. Nothing else
+in the quiz text was changed. They will be used to decide what the final review focuses on.
+
+| Starts at line | Chapter | Questions | Images |
+| -------------- | ------- | --------- | ------ |
+| 1    | 10: Testing AI-Powered Systems                         | 20 | None needed |
+| 300  | 12: Cost Estimation and Professional Practice          | 20 | 10 needed, none saved |
+| 853  | 13: Maintenance, Technical Debt, and Refactoring       | 20 | 12 needed, all in `images for chapter 13 review/` |
+| 1249 | 8: CI/CD, DevSecOps, and Branch Protection             | 19 | 8 needed, none saved |
+| 1797 | 9: Building AI-Powered Features                        | 19 | None needed |
+| 2316 | 11: Software Security and AI-Specific Risks            | 20 | None needed |
+
+Cleanup done: a Chapter 10 quiz that had been pasted twice more was removed, and so was a repeated
+copy of Chapter 9's Question 19.
+
+### Missing or unreliable information
+
+- **Chapter 8 quiz: will be ignored.** Question 1 is missing, and 8 questions (6, 8, 10, 12, 16, 17,
+  19, 20) depend on images that weren't saved.
+- **Chapter 9 quiz: Question 8 is missing.** This can be ignored; the other 19 questions are complete.
+- **Chapter 12 quiz: the images weren't saved.** Questions 3, 4, 7, 8, 9, 10, 11, 16, 17 and 20 refer
+  to an image. The worked answers describe most of what the images showed, so the questions are
+  still usable.
+- **Some saved answers disagree with the lectures or hedge.** The answers were written without access to
+  the lectures. Where they conflict, the lecture notes in `completed/` are the source of truth:
+  - Ch 12 Q1 (leave-one-out): the first attempt gave no answer. The later answer (options 2, 4, 5) is
+    correct per Lecture 2.
+  - Ch 12 Q2: the answer is right, but the lecture cites Code of Ethics clauses 3.09 and 1.06, not
+    "Principles 2 and 3."
+  - Ch 12 Q5: the fifth option, about independent inputs, is confirmed by the lecture.
+  - Ch 12 Q18: the "authors call it unreliable" detail is confirmed by the lecture.
+  - Ch 13 Q4: statement 3 is also correct, so the answer is 1, 2 and 3. The lecture says the one line
+    not covered was the default clock call.
+  - Ch 13 Q5 appears twice. The first copy says it can't see the code; the second gives the right
+    answer, Line 9.
 
 ## Notes on the conversion fixes
 
