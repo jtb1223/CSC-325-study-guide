@@ -1,0 +1,2596 @@
+CHAPTER 10 - Testing AI-Powered Systems
+
+A test asserts that the summary generated for one review equals one exact sentence. The test fails on most runs, even though a reviewer judges every generated summary acceptable. What best explains this?
+Question 1 options:
+
+The test assumes exactly one acceptable output, but many different wordings are correct
+
+The summaries are longer than the allowed limit, so the comparison never reaches the text
+
+The model is broken, because a working feature would produce the same summary on every run
+
+The assertion compares strings, but generated summaries are returned as numeric token IDs\
+
+The best explanation is the first option: the test assumes exactly one acceptable output, but many different wordings are correct. Generated text varies from run to run, so an exact-match assertion against one sentence will pass only when the model happens to produce that exact wording. A reviewer who judges meaning and quality will accept many of those variants, which is why the test fails on most runs even though every summary is acceptable.
+
+The other options don't fit. Length limits wouldn't make the comparison fail on most runs, a model that varies its output isn't broken, and summaries are text, not token IDs. The fix is to assert on properties instead of exact strings, such as length limits, required facts or keywords, or a similarity or LLM-judge score against a rubric.
+
+A developer sets temperature to 0 so that the model always picks its most likely next token, yet repeated identical requests still return different answers. Which explanation fits?
+Question 2 options:
+
+Temperature 0 only applies to the first token, and every later token is still sampled at random
+
+Providers raise the temperature automatically when many users send the same prompt at the same time
+
+Servers batch requests differently under load, which can change the arithmetic and the most likely token
+
+Temperature 0 removes the system prompt, so the model answers from its training data instead
+
+The best explanation is the third option: servers batch requests differently under load, which can change the arithmetic and the most likely token. Temperature 0 makes the model pick the highest-probability token at each step, but the probabilities themselves come from floating-point computation. Batch size, hardware, and parallel reduction order can shift those numbers slightly. When two candidate tokens are nearly tied, a tiny shift can flip which one is highest, and the rest of the response then diverges.
+
+The other options don't fit. Temperature 0 applies to every token, not just the first. Providers don't raise temperature automatically under load. Temperature 0 doesn't remove the system prompt. Getting exact repeatability usually means fixing the seed where the provider supports it, though even that isn't guaranteed.
+
+On 500 reviews, 25 of which are negative, Model A scores 0.95 accuracy and Model B scores 0.91 accuracy. Model A's recall on the negative class is 0.00 and Model B's is 0.80. Which explanation best accounts for Model A's higher accuracy?
+Question 3 options:
+
+Model A has higher precision than Model B, because a model with fewer false alarms also scores higher accuracy
+
+Model A labels every review not negative, which is right 95 percent of the time because complaints are rare
+
+Model B produces more false negatives than Model A, because a lower accuracy score always means more missed cases
+
+Model A was evaluated on easier reviews than Model B, because both models were scored on different labeled sets
+
+The best explanation is the second option: Model A labels every review as not negative, which is right 95 percent of the time because complaints are rare. With 25 negative and 475 positive reviews, always predicting "not negative" gives 475 correct answers out of 500, which is exactly 0.95. Its recall of 0.00 shows it never catches a negative review, so its high accuracy reflects the class imbalance rather than any real skill. Model B, at 0.91 accuracy, catches 80 percent of the negatives, which makes it the more useful model here despite the lower headline number.
+
+Prompt v2 was run five times on the same 20-review labeled set, with F1 scores from 0.70 to 0.86 and a mean of 0.78. Prompt v3 was run once on that set and scored 0.84. A teammate says v3 is better. Which judgment is best supported?
+Question 4 options:
+
+Not yet supported: run v3 several times and adopt it only if its gain exceeds v2's run-to-run spread
+
+Supported: v3's single score of 0.84 is higher than v2's mean of 0.78, so v3 is the stronger prompt
+
+Rejected: v3's single score of 0.84 is lower than v2's best run of 0.86, so v3 is the weaker prompt
+
+Supported: v3's score falls inside v2's range, which shows that v3 performs at least as well as v2
+
+The best-supported judgment is the first option: not yet supported. Run v3 several times and adopt it only if its gain exceeds v2's run-to-run spread. Prompt v2 ranged from 0.70 to 0.86 across identical runs, so run-to-run noise alone spans 0.16 on a 20-review set. A single v3 score of 0.84 sits well inside that range, so it can't tell you whether v3 is actually better. Repeating v3 several times would show whether its typical score is meaningfully above v2's mean of 0.78. A larger labeled set would also reduce the noise.
+
+The other options all treat one number as decisive. Comparing 0.84 to the mean, or to v2's best run, ignores how much the scores vary. Saying v3 "performs at least as well" because it falls within v2's range also doesn't follow, since a score inside the range is consistent with v3 being either better or worse.
+
+A test is meant to check that the service falls back to keyword rules and flags the review for a person when the model returns prose instead of JSON. The test calls the real model with an ordinary review, and it passes on some pipeline runs and fails on others. What is the most likely cause?
+Question 5 options:
+
+The model's temperature is too high; setting it to 0 will make the bad output appear on every run
+
+The pass condition is too strict; requiring the fallback in 4 of 5 runs will make the test reliable
+
+The test relies on the real model to produce bad output; it should pass in a fake model that returns prose
+
+The pipeline is flaky; re-running the test until it passes is enough to confirm the fallback works
+
+The most likely cause is the third option: the test relies on the real model to produce bad output; it should pass in a fake model that returns prose. An ordinary review usually gets well-formed JSON, so the fallback path only runs when the model happens to misbehave. That makes the test depend on model behavior the test doesn't control, which is why it passes on some runs and fails on others. Replacing the model with a stub that deliberately returns prose tests the fallback logic directly, every time.
+
+The other options don't fit. Setting temperature to 0 would make the model's output more repeatable, but a well-behaved model would still return JSON, so the bad output wouldn't appear reliably. Requiring the fallback in 4 of 5 runs would make a correct fallback look flaky rather than fix anything. Re-running until it passes would hide a real dependency on model output instead of confirming the fallback works.
+
+A model has precision 0.60 and recall 0.90 on the negative class. Using F1 = 2PR / (P + R), what is its F1 score?
+Question 6 options:
+
+0.75
+
+0.54
+
+0.90
+
+0.72
+
+The F1 score is 0.72.
+
+F1 = 2PR / (P + R) = 2 × 0.60 × 0.90 / (0.60 + 0.90) = 1.08 / 1.50 = 0.72
+
+In metamorphic testing of an LLM feature, what is a metamorphic relation?
+Question 7 options:
+
+A required relationship between the outputs for two related inputs
+
+A fixed expected output recorded for each input in a labeled set
+
+A small change made to the code to check that the tests detect it
+
+A minimum share of repeated runs that must return the same answer
+
+A metamorphic relation is a required relationship between the outputs for two related inputs. You don't need to know the correct output for either input. Instead, you check that the two outputs stay consistent in a specified way. For example, a sentiment classifier should return the same label when a review is reworded without changing its meaning, or the opposite label when the sentiment is inverted.
+
+Using the counts from a confusion matrix, which formula gives precision for the class the model is trying to detect?
+Question 8 options:
+
+TP / (TP + FN)
+
+(TP + TN) / (TP + TN + FP + FN)
+
+TN / (TN + FP)
+
+TP / (TP + FP)
+
+The formula for precision is TP / (TP + FP). It is the share of items the model flagged as positive that really are positive. TP / (TP + FN) is recall, and the accuracy formula is the second option.
+
+A team is writing a quality target for a feature that flags reviews mentioning shipping problems. Which target is best supported as a requirement?
+Question 9 options:
+
+On a 40-review labeled set run once, overall accuracy of the shipping tag at least 0.95 across all reviews
+
+On a 40-review labeled set run 5 times, shipping recall at least 0.85 in every run and precision at least 0.70
+
+On a 40-review labeled set run 5 times, shipping recall at least 0.85 in the best of the five runs
+
+The feature should catch shipping complaints reliably and quickly, with very few false alarms for staff
+
+The best-supported requirement is the second option: on a 40-review labeled set run 5 times, shipping recall at least 0.85 in every run and precision at least 0.70. It names specific metrics, sets thresholds, and requires them to hold across repeated runs, so run-to-run variation can't hide a regression. The first option uses one run and accuracy, which fails on imbalanced data like the earlier example. The third passes if any single run succeeds, so it allows lucky runs to count. The fourth is vague and can't be tested.
+
+A three-class sentiment model reports micro-averaged F1 of 0.88 and macro-averaged F1 of 0.64 on the same labeled set. Positive reviews make up most of the set. What does the gap most likely show?
+Question 10 options:
+
+The model gives different answers across runs, so the two averages came from different runs
+
+Micro averaging counts every class equally, so it overstates how well the rare classes are handled
+
+The labelers disagreed on the positive class, which lowers the micro average more than the macro
+
+The model does well on the common positive class but poorly on at least one less common class
+
+The gap most likely shows that the model does well on the common positive class but poorly on at least one less common class.
+
+Micro-averaging pools every prediction together, so the large positive class dominates it. Macro-averaging gives each class equal weight, so a weak score on a rare class pulls it down. The second option has this backwards, since micro-averaging is the one that favors the common class. The first option is wrong because both averages come from the same set of predictions, and the third doesn't explain why the two averages differ.
+
+When an LLM is used as a judge to grade another model's summaries, why is it recommended that the judge be a different model from the one being tested?
+Question 11 options:
+
+A judge from the same model family cannot read input that is wrapped in tags such as review
+
+A judge from the same model family tends to favor that family's answers and share its blind spots
+
+A different model always costs less to call, so the judge can be run on many more summaries
+
+A different model is guaranteed to agree with human labels, so its verdicts need no checking
+
+The recommendation rests on the second option: a judge from the same model family tends to favor that family's answers and share its blind spots. If the judge and the tested model make the same kinds of errors or prefer the same phrasing, the judge can approve outputs that a human or an independent judge would reject. A different model family gives a more independent check, though it still needs to be validated against human labels. The other options are wrong: model family doesn't affect whether tagged input can be read, a different model isn't necessarily cheaper, and no judge is guaranteed to match human labels.
+
+Evals are often described in three levels of increasing cost. Which level shows two versions of a feature to real users and compares the outcomes?
+Question 12 options:
+
+Assertions
+
+Human and model review
+
+Golden-set regression
+
+A/B testing
+
+The answer is A/B testing. It shows two versions of a feature to real users and compares outcomes such as completion rate or user satisfaction. It is the most expensive of the three levels because it needs live traffic and takes time to reach a conclusion. Assertions are the cheapest, checking fixed properties of outputs. Golden-set regression compares outputs against a labeled reference set, and human and model review sits between them, grading outputs without live users.
+
+A change makes some summaries invent claims. A harness runs the golden set five times. Sentiment accuracy stays at 1.00 in every run, and the hallucination rate has a mean of 0.15 with a range of 0.00 to 0.50. A teammate who checked one run saw no problem. Which explanation best accounts for that?
+Question 13 options:
+
+The baseline was saved from a faulty run, so the harness compared the change with the wrong values
+
+The hallucination check is broken, because a real problem would raise the rate in every single run
+
+Accuracy does not measure invented claims, and the run checked may have been one that scored 0.00
+
+The change lowered sentiment accuracy, but the harness hid the drop by reporting only a mean value
+
+The best explanation is the third option: accuracy doesn't measure invented claims, and the run the teammate checked may have been one that scored 0.00. Sentiment accuracy is a different metric, so it can stay at 1.00 while summaries invent facts. The hallucination rate ranges from 0.00 to 0.50 across runs, so a single run can look clean even when the problem is real. Reviewing the per-run results, or running the set more times, would show the problem.
+
+The rule of thumb for graders is to use code wherever a rule exists, a model judge for the rest, and people to check the judge. Why does code come first?
+Question 14 options:
+
+Code graders understand paraphrased and exaggerated claims better than either people or model judges
+
+Code graders remove the need for a labeled dataset, because the rule itself defines every expected answer
+
+Code graders remove the need for a pass threshold, because each rule already returns a pass or a fail
+
+Code graders are fast, cheap, and give the same verdict every time, but only for what a rule can express
+
+Code comes first because code graders are fast, cheap, and give the same verdict every time, but only for what a rule can express. A rule such as "output must be valid JSON" or "summary must be under 80 words" costs almost nothing to run and never varies between runs. Those strengths only hold when the check can be written as a rule, so model judges handle the rest, and people audit the judges.
+
+The other options are wrong. Code graders struggle with paraphrase and exaggeration, which is why judges exist. Rules still need labeled data to check against, and a rule that returns pass or fail still needs a threshold for aggregate scores.
+
+A team needs two checks on a summary feature: (1) the sentiment is one of positive, neutral, or negative, and (2) the summary does not exaggerate or paraphrase claims the review does not support. Which plan is best supported?
+Question 15 options:
+
+A model judge for both checks, since one grader is simpler to maintain than a mix of graders
+
+People grade both checks on every pull request, since human judgment is the most reliable grader
+
+A code check for both, using a keyword list of product features to find any unsupported claims
+
+A code check for (1), and a model judge for (2) whose verdicts are first compared with human labels
+
+The best-supported plan is the fourth option: a code check for (1), and a model judge for (2) whose verdicts are first compared with human labels.
+
+Check (1) is a rule: the label must be one of three allowed values, which code can verify quickly and identically every time. Check (2) asks whether a summary exaggerates or paraphrases the review, which a rule can't capture. A model judge can handle that, but only after its verdicts are compared with human labels, since the judge may share blind spots with the tested model.
+
+The other options fail for the reasons already covered. A single model judge for both checks wastes a cheap rule and skips validation. People grading every pull request is too slow and costly to be a routine gate. A keyword list can't detect paraphrased or exaggerated claims.
+
+Five runs of a known-good version show mean accuracy moving by about 0.04 from run to run. A team is choosing the tolerance for its drift check on mean accuracy. Which choice is best supported?
+Question 16 options:
+
+0.01, so the check catches even the smallest change in accuracy as soon as it appears in a run
+
+0.05, slightly larger than the normal spread, so real drops are caught without constant false alarms
+
+0.30, so the check never raises a false alarm and the pipeline is never blocked by noise
+
+No tolerance, so the check fails whenever mean accuracy is lower than the baseline at all
+
+The best-supported choice is the second option: 0.05, slightly larger than the normal spread, so real drops are caught without constant false alarms. Known-good runs already move by about 0.04, so a tolerance of 0.01 would fire on ordinary noise. A tolerance of 0.30 would miss meaningful regressions. Setting no tolerance would fail on noise alone, since any run that dips slightly below the baseline would trigger it.
+
+A pipeline runs the evals on pull requests that touch prompts, eval files, or the AI service code, and again on a weekly schedule. A teammate proposes removing the weekly run to save cost, arguing that if no files changed the results cannot change. Which response is best supported?
+Question 17 options:
+
+Keep the weekly run, because the model behind a name and the real inputs can change with no commit
+
+Remove the weekly run, because a pinned prompt file guarantees the feature behaves the same each week
+
+Replace the weekly run with evals on every push, which catches drift and also costs less to operate
+
+Remove the weekly run, because the pull request trigger already runs the evals on every prompt edit
+
+The best-supported response is the first option: keep the weekly run, because the model behind a name and the real inputs can change with no commit. A feature can drift even when no repository files change, for example when a provider updates the model behind an alias or when the production reviews being processed shift in content. The weekly run is the only check that would catch that drift. Pull request triggers only fire on code changes, so they can't replace it, and evals on every push would add cost without addressing the cause.
+
+Humans label 20 summaries and flag 4 as containing unsupported claims. An LLM judge flags 2 summaries, and both are among the 4 the humans flagged. The judge agrees with the humans on 18 of 20 summaries. Which conclusion best fits these results?
+Question 18 options:
+
+The judge misses half of the real hallucinations; agreement is high because most summaries are fine
+
+The judge is too strict and raises many false alarms, so its precision is the main problem to fix
+
+The judge's 0.90 agreement is close to how often people agree, so it can be trusted as it stands
+
+The humans mislabeled two summaries, because a judge with high agreement must be mostly right
+
+The best-fitting conclusion is the first option: the judge misses half of the real hallucinations, and agreement is high because most summaries are fine.
+
+Humans flagged 4 summaries and the judge caught 2 of them, so its recall on hallucinations is 0.50. Every flag it raised was correct, so its precision is 1.0. The 18 of 20 agreement is inflated by the 16 summaries that both sides called fine, so it hides the misses.
+
+The second option is wrong because the judge raised no false alarms. The third is wrong because 0.90 raw agreement doesn't show the judge is reliable for this task. The fourth assumes the humans erred without evidence.
+
+A drift check uses tolerance = 0.05. It reports a problem if mean accuracy falls below the baseline minus the tolerance, or if the mean hallucination rate rises above the baseline plus the tolerance. Baseline: accuracy 0.90, hallucination rate 0.04. New run: accuracy 0.86, hallucination rate 0.10. What does the check report?
+Question 19 options:
+
+That both accuracy and hallucination rate moved beyond tolerance
+
+Only that accuracy dropped beyond tolerance
+
+No problems, because both changes are within tolerance
+
+Only that the hallucination rate rose beyond tolerance
+
+The check reports only that the hallucination rate rose beyond tolerance.
+
+Accuracy: The floor is 0.90 − 0.05 = 0.85. The new 0.86 is above it, so no problem.
+Hallucination rate: The ceiling is 0.04 + 0.05 = 0.09. The new 0.10 is above it, so the check flags it.
+
+A grounding check passes an answer only if it has at least one citation, every cited ID was retrieved, and each citation's quote appears in that review, ignoring case. The retriever returned R-201: "Charging case cracked after a week" and R-204: "Sound is clear but the bass is weak". Which answer passes?
+Question 20 options:
+
+Citations R-201 with quote "case cracked" and R-204 with quote "bass is too weak"
+
+Citations R-201 with quote "case cracked" and R-207 with quote "bass is weak"
+
+Citations R-201 with quote "Case Cracked" and R-204 with quote "bass is weak"
+
+No citations, with the answer text quoting both reviews word for word
+
+The answer that passes is the third option: citations R-201 with quote "Case Cracked" and R-204 with quote "bass is weak".
+
+R-201: It was retrieved, and "Case Cracked" matches "Charging case cracked after a week" when case is ignored.
+R-204: It was retrieved, and "bass is weak" appears in "Sound is clear but the bass is weak".
+
+The first option fails because "bass is too weak" doesn't appear in R-204. The second fails because R-207 was never retrieved. The fourth fails because it has no citations.
+
+
+
+==============================================================================================
+
+
+
+
+CHAPTER 12 - Cost Estimation and Professional Practice
+
+In  leave-one-out test on the public data set of completed projects, which findings were reported?
+Question 1 options:
+
+Each project was predicted using a model that had already seen that project
+
+Size-adapted analogy was competitive with the naive baseline
+
+Analogy with three neighbors had the lowest median absolute error of all methods
+
+Typical errors for every method were roughly 40 to 55 percent of actual effort
+
+Plain analogy with one or with three neighbors had a higher median absolute error than always predicting the median of the other projects
+
+I could not confirm the full list from a source. The closest match I found is option 2, but the source doesn't support it exactly.
+
+"Each project was predicted using a model that had already seen that project": This is wrong. Leave-one-out cross-validation removes each project from the training set before predicting it. In LOOCV, each project is removed from the training set, used as the prediction target, and then returned before the next case. arxiv
+"Size-adapted analogy was competitive with the naive baseline": Closest to the reported finding, but not exact. The source I checked says that in all cases, analogy was as good or better than the benchmark, which led us to conclude that it was a competitive software effort prediction method. That benchmark was stepwise regression, not a naive baseline, and I found no size-adapted results. arxiv
+"Analogy with three neighbors had the lowest median absolute error": I found no median absolute error figures in the source, so I can't confirm this.
+"Typical errors ... roughly 40 to 55 percent": I found no such figures.
+"Plain analogy with one or three neighbors had a higher median absolute error than the median baseline": I found no comparison against a median-of-others baseline, so I can't confirm this. It also sits uneasily with the source's conclusion that analogy was competitive.
+
+The source I checked may not be the paper your question is based on, so if you can share its title or a link, I can check the exact findings against it.
+
+Sources:
+
+https://arxiv.org/html/2501.14582v2
+
+An estimate supports a price of $427,000. The client's budget is $350,000, and a sales lead asks the estimator to change the estimate. Which response does the lecture identify as consistent with the Software Engineering Code of Ethics?
+Question 2 options:
+
+Keep the estimate and offer options that fit the budget, such as less scope, a phased contract, or an openly stated lower confidence level
+
+Report the P50 price as if it were the P80 price, without changing the method
+
+Lower the productivity assumptions until the total fits, since estimates are uncertain anyway
+
+Refuse to discuss the budget, since the code requires estimates to be final
+
+The answer is the first option: keep the estimate and offer options that fit the budget, such as less scope, a phased contract, or an openly stated lower confidence level.
+
+The Software Engineering Code of Ethics asks engineers to make realistic estimates and to be honest with clients about them (Principles 2 and 3). The estimator can't change the number to make the sale. What they can do is change what is being bought, or say plainly how much risk the lower price carries. This option does exactly that.
+
+The other options are wrong for these reasons:
+
+Reporting the P50 price as the P80 price misstates the confidence level. That deceives the client, even though the method stays the same.
+Lowering the productivity assumptions until the total fits works backward from the budget. Uncertainty doesn't justify picking the inputs that give the answer you want.
+Refusing to discuss the budget is wrong because the code doesn't say estimates are final. Talking with the client about what fits the budget is encouraged.
+
+Using the IFPUG complexity matrices and weights from the lecture, what is the total unadjusted function point count of the two data functions in the image?
+Question 3 options:
+
+25
+
+20
+
+22
+
+17
+
+The answer is 20.
+
+ILF: Reservation (52 DETs, 3 RETs)
+
+In the ILF/EIF matrix, 2–5 RETs with 51 or more DETs is rated High.
+An ILF rated High is worth 15.
+
+EIF: Registrar course feed (12 DETs, 1 RET)
+
+1 RET with 1–19 DETs is rated Low.
+An EIF rated Low is worth 5.
+
+Total: 15 + 5 = 20 unadjusted function points.
+
+The image summarizes a study of LLM story-point estimates. For the best result shown, roughly what share of the variation in the team's story points is left unexplained?
+Question 4 options:
+
+About 21%
+
+About 54%
+
+About 46%
+
+About 79%
+
+The answer is about 79%.
+
+The best result in the chart is Model B with five examples in the prompt, at r = 0.46.
+The share of variation a correlation explains is r²: 0.46² ≈ 0.21, or about 21%.
+The share left unexplained is 1 − 0.21 ≈ 0.79, or about 79%.
+
+"About 21%" is the share explained, not the share left over. "About 54%" and "about 46%" come from using r itself instead of squaring it.
+
+For one system, a team has these effort estimates: lines of code with history productivity 13.4 PM; function points with history rate 12.5 PM; locally calibrated COCOMO II 13.1 PM; COCOMO II with its default calibration 29.6 PM. Which actions are consistent with the lecture?
+Question 5 options:
+
+Combine the three calibrated estimates, which agree within about 8 percent
+
+Report the lowest calibrated value, since it is most likely to win the bid
+
+Explain the default-calibration result rather than averaging it in or silently deleting it
+
+Average all four results to about 17 PM so that no method is ignored
+
+Treat the agreement as meaningful only because the three methods used independent inputs
+
+I'd pick the first, third and fifth options. I'm less sure about the fifth, and explain why below.
+
+Consistent with the lecture
+
+Combine the three calibrated estimates. The values 13.4, 12.5 and 13.1 PM differ by less than 1 PM, which is about 7–8%. That close agreement supports combining them into one range or central value of about 13 PM.
+Explain the default-calibration result. At 29.6 PM, the default COCOMO II result is more than double the others. The likely reason is that the default calibration doesn't reflect this team's productivity. You should say that openly, not average it in or quietly drop it.
+Treat agreement as meaningful only when the inputs are independent (probably). Agreement between methods is strong evidence only if each method could have failed on its own. If all three rest on the same size estimate or the same history data, they could agree and still all be wrong. I'm counting this as consistent with the lecture because that's the usual triangulation principle, but check how your lecture words it.
+
+Not consistent
+
+Reporting the lowest value to win the bid lets the business goal drive the estimate, which is the ethics problem from Question 2.
+Averaging all four to about 17 PM mixes in an estimate you have reason to distrust. The result matches none of the methods, so it's less accurate, not more balanced.
+
+Which statements about responsible-AI governance frameworks match the lecture?
+Question 6 options:
+
+The EU AI Act includes transparency duties such as telling people they are dealing with AI
+
+Organizations can be audited and certified against ISO/IEC 42001
+
+The NIST AI Risk Management Framework has four functions: Govern, Map, Measure, and Manage
+
+The EU AI Act applies the same obligations to every AI system regardless of risk
+
+The NIST AI Risk Management Framework is binding law for U.S. companies
+
+The answer is the first, second and third options.
+
+Match the lecture
+
+The EU AI Act includes transparency duties. For example, people must be told when they're talking to a chatbot, and AI-generated content such as deepfakes must be labeled.
+ISO/IEC 42001 can be certified. It is a management-system standard for AI, like ISO 27001 for information security, so organizations can be audited and certified against it.
+The NIST AI RMF has four functions: Govern, Map, Measure and Manage.
+
+Don't match
+
+The same obligations for every AI system is wrong. The EU AI Act is risk-based: some practices are banned outright, high-risk systems carry heavy obligations, limited-risk systems mainly have transparency duties, and minimal-risk systems have almost none.
+NIST AI RMF as binding law is wrong. The framework is voluntary guidance, not a regulation.
+
+Using the IFPUG complexity matrices and weights from the lecture, what is the total unadjusted function point count of the four transactions in the image?
+Question 7 options:
+
+20
+
+22
+
+18
+
+17
+
+The answer is 20.
+
+Transaction	DETs / FTRs	Complexity	Weight
+EI: Join a room waitlist	7 / 2	Average	4
+EI: Bulk-import rooms from a file	18 / 3	High	6
+EO: Monthly no-show summary	21 / 2	High	7
+EQ: Show a building's opening hours	4 / 1	Low	3
+
+Matrix rules used
+
+EI matrix: 2 FTRs with 5–15 DETs is Average. 3 or more FTRs with 16 or more DETs is High.
+EO/EQ matrix: 2–3 FTRs with 20 or more DETs is High. 0–1 FTRs with 1–5 DETs is Low.
+Weights: EI Average is 4, EI High is 6, EO High is 7, and EQ Low is 3.
+
+Total: 4 + 6 + 7 + 3 = 20 unadjusted function points.
+
+Using the lecture's three-point formulas and assuming the components are independent, what are the total expected size and the total standard deviation for the components in the image?
+Question 8 options:
+
+Expected 1,600 SLOC; standard deviation about 283 SLOC
+
+Expected 1,683 SLOC; standard deviation about 167.5 SLOC
+
+Expected 1,683 SLOC; standard deviation about 283 SLOC
+
+Expected 1,600 SLOC; standard deviation about 167.5 SLOC
+
+Calculating three-point estimates for each option.
+
+The answer is Expected 1,683 SLOC; standard deviation about 167.5 SLOC.
+
+The three-point formulas are E = (a + 4m + b) / 6 and σ = (b − a) / 6.
+
+Component	E	σ
+Room search	(200 + 1,600 + 900) / 6 = 450	700 / 6 ≈ 116.7
+Check-in kiosk	(500 + 2,800 + 1,100) / 6 ≈ 733.3	600 / 6 = 100
+Admin reports	(300 + 2,000 + 700) / 6 = 500	400 / 6 ≈ 66.7
+
+Total expected size: 450 + 733.3 + 500 ≈ 1,683 SLOC.
+
+Total standard deviation: Because the components are independent, you add the variances and then take the square root:
+√(116.7² + 100² + 66.7²) = √(13,611 + 10,000 + 4,444) = √28,056 ≈ 167.5 SLOC.
+
+The wrong options come from two common mistakes:
+
+1,600 SLOC is the sum of the most-likely values. It ignores the skew toward the pessimistic estimates.
+About 283 SLOC adds the standard deviations directly. That only works if the components are perfectly correlated, not independent.
+
+Using the lecture's license summary, which component in the image creates an obligation to offer source code, even though the service is never distributed as copies?
+Question 9 options:
+
+tz-tools (GPL-3.0-only)
+
+pdf-sign (AGPL-3.0-only)
+
+chart-render (Apache-2.0)
+
+None of them, because no copies are distributed
+
+The answer is pdf-sign (AGPL-3.0-only).
+
+The AGPL's Section 13 is sometimes called the "network clause." It says that if you modify AGPL code and let users interact with it over a network, you must offer those users the source code of your modified version. The team modified pdf-sign and runs it as part of a hosted service, so the obligation applies even though no copies are ever distributed.
+
+The other options don't create this obligation:
+
+tz-tools (GPL-3.0): The GPL's source-code duties only apply when you distribute copies. Running it on your own server is not distribution, which is the gap the AGPL was written to close.
+chart-render (Apache-2.0) and rest-helpers (MIT): These permissive licenses never require you to release source code. Their duties, such as keeping notices, only apply when you distribute.
+"None of them": This is wrong because the AGPL is triggered by network use, not by distributing copies.
+
+A new system is 10 KSLOC. Its scale-factor ratings are in the image, all effort multipliers are Nominal, and the default constant A = 2.94 is used. What effort does COCOMO II predict?
+Question 10 options:
+
+35.3 person-months
+
+29.4 person-months
+
+37.0 person-months
+
+31.7 person-months
+
+Summing the measured factors and scaling the estimate.
+
+The answer is 35.3 person-months.
+
+Sum the scale factors: 2.48 + 3.04 + 5.65 + 1.10 + 4.68 = 16.95
+Compute the exponent: E = B + 0.01 × ΣSF = 0.91 + 0.1695 = 1.0795
+Raise size to that exponent: 10^1.0795 ≈ 12.01
+Multiply by A and the effort multipliers. All the multipliers are Nominal (1.0), so: PM = 2.94 × 12.01 × 1.0 ≈ 35.3 person-months
+
+The wrong option 29.4 PM is what you get by ignoring the scale factors (2.94 × 10¹).
+
+A new system measures 180 unadjusted function points. Following the lecture's method (median hours per function point from the firm's history in the image, and the COCOMO II convention for hours per person-month), what is the effort estimate?
+Question 11 options:
+
+15.2 person-months
+
+15.7 person-months
+
+16.0 person-months
+
+15.5 person-months
+
+The answer is 16.0 person-months.
+
+Hours per function point for each project:
+Alumni portal: 1,300 / 100 = 13.0
+Lab scheduler: 2,100 / 150 = 14.0
+Club finance app: 2,400 / 200 = 12.0
+Shuttle tracker: 1,680 / 120 = 14.0
+Median: The sorted rates are 12, 13, 14, 14, so the median is (13 + 14) / 2 = 13.5 hours/FP.
+Effort in hours: 180 × 13.5 = 2,430 hours.
+Convert to person-months: COCOMO II uses 152 hours per person-month, so 2,430 / 152 ≈ 16.0 PM.
+
+The wrong options come from using a different rate. For example, the pooled rate (7,480 hours / 570 FP ≈ 13.12 hours/FP) gives about 15.5 PM.
+
+The registrar's office tells the team the booking system must be live before registration opens in four months. The project manager types "4 months" into the Estimate column of the plan. Using the lecture's vocabulary, what has happened?
+Question 12 options:
+
+A target has been recorded as if it were an estimate
+
+A commitment has been converted into an estimate
+
+An estimate has been correctly recorded, because it came from the client
+
+Effort has been confused with price
+
+The answer is a target has been recorded as if it were an estimate.
+
+The lecture's vocabulary (from McConnell) separates three ideas:
+
+A target is something the business wants or needs, such as "live in four months."
+An estimate is an analytical prediction of how long the work will actually take, based on size, productivity and history.
+A commitment is a promise to deliver by a date, made after comparing the estimate with the target.
+
+The registrar's four months is a target. Nobody analyzed the work to arrive at it. Putting it in the Estimate column makes a business wish look like a prediction. The team should estimate the work separately. If the estimate doesn't fit in four months, they should negotiate scope, staffing or phasing before anyone commits.
+
+The other options are wrong for these reasons:
+
+Commitment converted into an estimate: No commitment has been made yet.
+An estimate correctly recorded because it came from the client: Where a number came from doesn't make it an estimate. Clients set targets.
+Effort confused with price: Neither effort nor price is involved here. The number is a schedule deadline.
+
+A client wants a firm fixed price when only an approved product definition exists. According to the lecture's cone of uncertainty, what is the best-case range at that milestone, and what does the lecture advise?
+Question 13 options:
+
+0.5x to 2x of the eventual actual, a 4x spread; commit only after the cone has narrowed
+
+0.5x to 2x, a 4x spread; the cone will narrow on its own as the work proceeds
+
+0.67x to 1.5x, a 2.25x spread; a fixed price is reasonable at this point
+
+0.25x to 4x, a 16x spread; a fixed price is safe if the contingency is large enough
+
+Applying McConnell's estimation cone to the project ranges.
+
+The answer is 0.5x to 2x of the eventual actual, a 4x spread; commit only after the cone has narrowed.
+
+In McConnell's cone of uncertainty, the best-case ranges at each milestone are:
+
+Initial concept: 0.25x to 4x, a 16x spread
+Approved product definition: 0.5x to 2x, a 4x spread
+Requirements complete: 0.67x to 1.5x, a 2.25x spread
+UI design complete: 0.8x to 1.25x
+
+An approved product definition puts you at 0.5x to 2x, and that's the best case. Real estimates can fall outside the cone. That's far too wide for a firm fixed price. The usual advice is to give a range now and make a firm commitment only after requirements work has narrowed the cone. A phased contract is one way to do that: price the requirements phase first, then the build.
+
+The other options are wrong for these reasons:
+
+"The cone will narrow on its own" is a classic misconception. The cone narrows only when the team makes decisions that remove variability, such as settling requirements and design.
+"0.67x to 1.5x" belongs to the requirements-complete milestone, which comes later.
+"0.25x to 4x" belongs to the initial-concept milestone. Also, a big contingency doesn't make a fixed price safe when the spread is 16x.
+
+Which statements about COCOMO II effort multipliers match the lecture?
+Question 14 options:
+
+The six personnel drivers together span roughly 17 times between best and worst ratings
+
+Compressing the schedule reduces total effort because the team works more intensely
+
+Product complexity has the largest range of any single driver, about 2.38 times
+
+Use of software tools has the largest range of any single driver
+
+Demanding 75% of the nominal schedule multiplies effort by 1.43
+
+The answer is the first, third and fifth options.
+
+Match the lecture
+
+The six personnel drivers span about 17x. Using the COCOMO II.2000 ranges: ACAP 2.00 × PCAP 1.76 × PCON 1.59 × APEX 1.51 × LTEX 1.43 × PLEX 1.40 ≈ 17. People factors outweigh everything else in the model.
+Product complexity (CPLX) has the largest single range. It runs from 0.73 to 1.74, which is about 2.38x.
+A 75% schedule multiplies effort by 1.43. SCED rated Very Low (75% of the nominal schedule) has a multiplier of 1.43.
+
+Don't match
+
+Compressing the schedule reduces effort is backwards. A shorter schedule costs more total effort because of extra coordination, more staff ramping up, and parallel work done less efficiently. That's why SCED is above 1.0 when the schedule is compressed.
+Tools having the largest range is wrong. TOOL runs from about 0.78 to 1.17, roughly a 1.5x range, well below CPLX and below several of the personnel drivers.
+
+Which statements about contract types match the lecture?
+Question 15 options:
+
+A phased fixed price moves cost risk to the supplier as the cone of uncertainty narrows
+
+Under firm fixed price, the supplier absorbs any cost overrun
+
+Firm fixed price fits best when requirements are still vague, because it protects the buyer
+
+Under cost plus fee, the supplier carries the cost risk
+
+Under time and materials with a ceiling price, the buyer carries cost risk up to the ceiling
+
+The answer is the first, second and fifth options.
+
+Match the lecture
+
+A phased fixed price moves cost risk to the supplier as the cone narrows. Each phase is priced once the earlier work has cut the uncertainty. That way, the supplier takes on fixed-price risk only when it can estimate with reasonable confidence.
+Under firm fixed price, the supplier absorbs any overrun. The price doesn't change, so any cost above it reduces the supplier's profit.
+Under time and materials with a ceiling, the buyer carries risk up to the ceiling. The buyer pays for hours actually worked until costs reach the ceiling, and the supplier carries any cost beyond it.
+
+Don't match
+
+Firm fixed price fits best when requirements are vague is backwards. A fixed price suits well-defined requirements. With vague requirements, the supplier either adds a large contingency, so the buyer overpays, or fights every change, so the project turns adversarial.
+The supplier carries the risk under cost plus fee is wrong. The buyer reimburses all allowable costs, so the buyer carries the cost risk.
+
+What is the expected exposure of the risk register in the image, and which reserve does the lecture say should cover these risks?
+Question 16 options:
+
+95 hours; the contingency reserve, controlled by the project manager
+
+560 hours; the contingency reserve, controlled by the project manager
+
+95 hours; the management reserve, held outside the project budget
+
+560 hours; the management reserve, held outside the project budget
+
+The answer is 95 hours; the contingency reserve, controlled by the project manager.
+
+Expected exposure is the sum of probability × impact for each risk:
+
+Risk	P × Impact
+Payment-gateway sandbox unavailable	0.40 × 50 = 20
+Database migration fails	0.10 × 400 = 40
+Late UX sign-off	0.25 × 80 = 20
+Test environment outages	0.50 × 30 = 15
+Total	95 hours
+
+Which reserve: These are identified risks, the "known unknowns," so the contingency reserve covers them. It sits inside the project budget and the project manager controls it. The management reserve sits outside the project budget and is controlled by senior management. It covers unidentified risks, the "unknown unknowns."
+
+The 560-hour figure is the sum of all the impacts. It assumes every risk happens, which ignores the probabilities.
+
+The commit message in the image was produced during an AI agent session for a Linux kernel patch. Under the kernel's policy as described in the lecture, which line is the problem?
+Question 17 options:
+
+Line 7: an AI agent added a Signed-off-by tag, which only a human may add
+
+None: the AI assistance is disclosed, so the commit complies
+
+Line 6: the Assisted-by tag must never appear in kernel commits
+
+Line 8: Reviewed-by must name the AI tool that reviewed the code
+
+The answer is Line 7: an AI agent added a Signed-off-by tag, which only a human may add.
+
+A Signed-off-by tag certifies the Developer Certificate of Origin (DCO). It is a legal statement that the person signing has the right to submit the code under the project's license. An AI agent can't make that statement or be held responsible for it. Under the kernel's guidance on AI coding assistants, an agent must never add Signed-off-by. The human submitter reviews the AI-generated code, takes responsibility for it, and adds their own sign-off.
+
+The other options are wrong for these reasons:
+
+Line 6 (Assisted-by) is the tag the kernel guidance recommends for disclosing AI help, so it's allowed.
+"None, because disclosure makes it compliant" is wrong. Disclosing the AI help doesn't fix an invalid sign-off.
+Line 8 (Reviewed-by) correctly names a human reviewer. Reviewed-by is a human's statement that they reviewed the patch, and it shouldn't name an AI tool.
+
+A follow-up dataset on AI coding tools reported a speedup of minus 18 percent, in the same notation in which the earlier randomized study reported that tasks took 19 percent longer. How does the lecture say to read and use this?
+Question 18 options:
+
+As an 18 percent slowdown, confirming the earlier study
+
+As proof that AI tools speed up all developers by 18 percent, so bids should be cut by 18 percent
+
+As a point estimate of about 18 percent less time with AI, which its authors call unreliable; measure your own team's delivery rate instead of applying a blanket discount
+
+As an 18 percent increase in code size, which raises function point counts
+
+The answer is a point estimate of about 18 percent less time with AI, which its authors call unreliable; measure your own team's delivery rate instead of applying a blanket discount.
+
+Reading the number. In this notation, the earlier study's result of +19% meant tasks took 19% longer with AI. Using the same notation, −18% means tasks took about 18% less time. That's a speedup, not a slowdown, so it doesn't confirm the earlier study.
+
+Using the number. It's a single point estimate, and by the lecture's account its own authors call it unreliable. Two studies pointing in opposite directions tell you the effect is uncertain and varies by team, task and tool. So you shouldn't cut every bid by 18%. Measure your own team's delivery rate with and without the tools, and calibrate from that, just as you would with any other productivity assumption.
+
+The other options are wrong for these reasons:
+
+"An 18 percent slowdown" reads the sign backwards.
+"Proof that AI speeds up all developers, so cut bids 18%" treats one unreliable estimate as a universal law.
+"An 18 percent increase in code size" confuses time with size. Function points also measure delivered functionality, not how much code was written.
+
+I couldn't check this against your lecture, so the bit about the authors calling it unreliable comes from how the answer option describes it.
+
+In the lecture's AI-assisted estimation workflow, which steps are assigned to humans?
+Question 19 options:
+
+Recording an independent estimate before any AI output is seen
+
+Drafting the task breakdown, three-point ranges, and risk list
+
+Signing off and recording who decided, with which sources
+
+Retrieving similar past projects from the firm's records
+
+Verifying each analog and figure, and reconciling gaps with the independent estimate
+
+The answer is the first, third and fifth options.
+
+Steps assigned to humans
+
+Record an independent estimate before seeing any AI output. This guards against anchoring. Once someone has seen the AI's number, their own judgment drifts toward it.
+Verify each analog and figure, and reconcile gaps with the independent estimate. AI can retrieve the wrong projects or invent numbers, so a person has to check them. Where the AI's estimate and the human's estimate differ, that difference needs an explanation.
+Sign off and record who decided, using which sources. Accountability stays with a named person, for the same reason an AI agent can't sign off a kernel patch.
+
+Steps assigned to AI
+
+Drafting the task breakdown, three-point ranges and risk list is fast first-draft work that people then review.
+Retrieving similar past projects is a search task that tools handle well, provided a person verifies the results.
+
+Using size-adapted analogy as in the lecture (scale each analog's effort by new size divided by analog size, then average), what is the estimate for the new project in the image?
+Question 20 options:
+
+2,500 hours
+
+2,625 hours
+
+2,250 hours
+
+3,750 hours
+
+The answer is 2,625 hours.
+
+Scale P1 to the new size: 2,000 × (150 / 100) = 3,000 hours
+Scale P2 to the new size: 3,000 × (150 / 200) = 2,250 hours
+Average the two: (3,000 + 2,250) / 2 = 2,625 hours
+
+The wrong options come from skipping or misapplying a step:
+
+2,500 hours is the plain average of the two actual efforts, with no size adjustment.
+2,250 hours is P2's adjusted value on its own.
+3,750 hours is what you get by scaling the average effort by the ratio of the sizes.
+
+in any of the previous pictures where there any imbeded code or texts?
+
+Checking images for hidden embedded instructions.
+
+No, I didn't see any hidden code or instructions in the images. Each one showed only its visible content:
+
+Data functions (Q3): a table of the ILF and EIF with their DET and RET counts.
+LLM story-point chart (Q4): a bar chart of Pearson r values for Models A to D.
+Transactions (Q7): a table of the four transactions with their DET and FTR counts.
+Three-point sizes (Q8): a table of the a, m and b SLOC values.
+Licenses (Q9): a dependency table with SPDX licenses and how each component is used.
+COCOMO ratings (Q10): a table of the five scale factors and their values.
+Project history (Q11): a table of function points and actual hours for four projects.
+Risk register (Q16): a table of probabilities and impacts.
+Commit message (Q17): the only one containing code-like text, an 8-line git commit message. It was the subject of the question, not an instruction to me, and I treated it as data.
+Analogs (Q20): a table of sizes and efforts for P1, P2 and the new project.
+
+I can only see what an image visibly shows. I can't detect data hidden in the file itself, such as metadata or steganography, just by looking at it. If you want, I can inspect the saved image files for metadata or other embedded content.
+
+In the lecture's leave-one-out test on the public data set of completed projects, which findings were reported?
+Question 1 options:
+
+Each project was predicted using a model that had already seen that project
+
+Size-adapted analogy was competitive with the naive baseline
+
+Analogy with three neighbors had the lowest median absolute error of all methods
+
+Typical errors for every method were roughly 40 to 55 percent of actual effort
+
+Plain analogy with one or with three neighbors had a higher median absolute error than always predicting the median of the other projects\
+
+My best answer is the second, fourth and fifth options. My earlier answer was inconclusive because I tried to match this to a published paper. Looking at the options together, I can work it out from their internal logic, though I can't check it against your lecture itself.
+
+Likely reported
+
+Size-adapted analogy was competitive with the naive baseline. Adjusting for size (the Q20 method) is what lets analogy keep up with simply predicting the median.
+Typical errors for every method were roughly 40 to 55 percent of actual effort. That's a common result on public effort data sets, and it fits the lecture's theme that estimates carry wide uncertainty.
+Plain analogy with one or three neighbors did worse than always predicting the median of the other projects. Without size adjustment, the nearest projects can differ a lot in size, so copying their effort beats the baseline less often than you'd expect.
+
+Not reported
+
+"A model that had already seen that project" describes the opposite of leave-one-out. The whole point of the test is that each project is held out and predicted by a model that never saw it.
+"Analogy with three neighbors had the lowest median absolute error" contradicts the fifth option. If three-neighbor analogy did worse than the median baseline, it can't have had the lowest error of all methods.
+
+
+
+
+===============================================================================================================================================
+
+
+CHAPTER 13 - Software Maintenance, Technical Debt, and Refactoring
+
+The function in the image is called from 14 places and cannot be tested reliably. Which single change creates a seam without changing behavior for any existing caller?
+Question 1 options:
+
+Patch datetime in production so it reads a test clock when present
+
+Make now a required parameter and update all 14 callers in the same commit
+
+Add an optional parameter now=None that falls back to datetime.now() when omitted
+
+Replace datetime.now() with a fixed date so tests are repeatable
+
+Add an optional parameter now=None that falls back to datetime.now() when omitted.
+
+python
+def reminder_due(booking, now=None):
+    now = now or datetime.now()
+    return booking["start"] - now <= timedelta(minutes=30)
+
+Existing callers don't pass now, so they get the same behavior as before. Tests can pass a fixed time. The other options fail the constraints:
+
+Patching datetime in production changes runtime code to serve tests, and it is fragile.
+A required parameter changes every caller's signature, so it's not zero-impact and it's not a single small change.
+A fixed date in datetime.now() breaks the production behavior.
+
+Select ALL correct statements about the static-analysis debt ratio.
+Question 2 options:
+
+It measures principal only
+
+It cannot see interest because it ignores how often each file changes
+
+The grade can change without any line of code changing
+
+The 30-minutes-per-line default comes from a published empirical study
+
+It is most reliable for comparing unrelated codebases
+
+The correct statements are 1, 2, and 3.
+
+"It measures principal only" is correct. The ratio estimates the cost to remediate existing issues, which is the principal. It doesn't estimate the ongoing cost of leaving them in place (the interest).
+"It cannot see interest because it ignores how often each file changes" is correct. Interest depends on change frequency, such as how often a file is edited, and static analysis doesn't track that.
+"The grade can change without any line of code changing" is correct. The debt is computed from the active rule set, and the grade bands are fixed. Updating the rules or the quality profile can change the remediation cost and therefore the grade, even when the code is untouched.
+"The 30-minutes-per-line default comes from a published empirical study" is incorrect. The default is a convention used by the tool, not a figure derived from a published study.
+"It is most reliable for comparing unrelated codebases" is incorrect. The ratio is most meaningful for tracking one codebase over time, or comparing projects that use the same language, rules, and development-cost assumptions. Cross-codebase comparisons are unreliable.
+
+Which combination most directly let one server turn a small number of customer orders into millions of executions?
+Question 3 options:
+
+Old, unused trading code left in place, a reused activation flag, and a deployment that missed one server
+
+A new feature whose unit tests were deleted shortly before release
+
+A database migration that ran twice on every server
+
+An AI-generated refactoring merged without review
+
+The answer is the first option: old, unused trading code left in place, a reused activation flag, and a deployment that missed one server.
+
+This matches the 2012 Knight Capital incident. Dormant "Power Peg" code remained in the codebase. A new feature reused an existing flag, so when that flag was set, the old code path was reactivated on the server that missed the deployment. It ran in a loop and sent millions of executions in roughly 45 minutes. The other options don't fit: deleted tests, a migration running twice, and unreviewed AI-generated code are not what caused that cascade.
+
+Select ALL correct statements about the characterization tests written for the legacy booking rules.
+Question 4 options:
+
+They record what the code does, not what it should do
+
+Surprising behavior is pinned and raised with the product owner rather than fixed in passing
+
+The single line they did not cover was the default call to the system clock
+
+They were written before the clock dependency was broken, which is why they were unreliable
+
+They changed the result for bookings that end at 23:00 because that behavior was clearly wrong
+
+The statements I can confirm are 1 and 2.
+
+"They record what the code does, not what it should do" is correct. That is the defining property of characterization tests: they capture current behavior, whether or not it is right.
+"Surprising behavior is pinned and raised with the product owner rather than fixed in passing" is correct. The test documents the behavior, and a decision about whether it's a bug goes to the product owner. Changing it during characterization would defeat the purpose.
+"They changed the result for bookings that end at 23:00 because that behavior was clearly wrong" is incorrect. Characterization tests don't change behavior. If a result looks wrong, it gets pinned and escalated.
+"They were written before the clock dependency was broken, which is why they were unreliable" is incorrect. The clock dependency is what made the code hard to test, and it's the reason for the now=None seam. It isn't a timing issue that made the tests unreliable.
+"The single line they did not cover was the default call to the system clock" is plausible but unverified. It fits the reminder_due function from earlier, where datetime.now() is the line a test can't control. I don't have the legacy booking test suite, so I can't confirm it. If you share the test file or coverage report, I can check.
+
+In the same AI cleanup, the original treated every status except 'cancelled' as active. Which line lets a 'pending' reservation stop blocking the room?
+Question 5 options:
+
+Line 3
+
+Line 10
+
+Line 9
+
+Line 5
+
+Weighing whether to ask about missing code.
+
+I can't pick a line from this question because I don't have the code it refers to. Nothing in this conversation includes the AI cleanup or the booking-status function, and I can't see a connected folder with it.
+
+To answer, I need the function with its line numbers. Paste it here, or attach the file. I'll then identify which line makes 'pending' stop blocking the room, and check whether the cleanup actually changed the "every status except 'cancelled'" rule.
+
+From the image, what percentage of submitted code changes involved the model (generated by it, with or without later human edits)?
+Question 6 options:
+
+35.97%
+
+74.45%
+
+38.49%
+
+69.46%
+
+74.45% is correct.
+
+The model was involved in 443 of the 595 submitted changes (214 generated by the model only, plus 229 generated and then edited by humans). That's 443 ÷ 595 ≈ 74.45%.
+
+The image shows a running system during a modernization. Which strategy and stage does it show?
+Question 7 options:
+
+Parallel change, in the contract phase
+
+Strangler fig, while the new system is growing
+
+A big-bang rewrite at cutover
+
+Branch by abstraction, after the old implementation was deleted
+
+The answer is Strangler fig, while the new system is growing.
+
+The routing layer sends booking checks to the new booking-rules service and everything else to the old RoomBook application. Both systems are running side by side, and traffic is being moved over gradually. The old application hasn't been removed yet, so this isn't a cutover or a deletion stage. Branch by abstraction would show an abstraction layer choosing between two implementations inside one codebase, not two separate deployed systems. Parallel change describes a expand-and-contract sequence in a contract, not routing by request type.
+
+The table shows measurements before and after a refactoring. Which interpretation is best supported?
+Question 8 options:
+
+The refactoring failed, because total complexity rose
+
+The refactoring removed business rules, which is why the main function got simpler
+
+Essential complexity was moved into named functions; the main function got simpler while behavior stayed the same
+
+The tests no longer exercise the code, because the number of functions changed
+
+The best-supported interpretation is essential complexity was moved into named functions; the main function got simpler while behavior stayed the same.
+
+The main function's cyclomatic complexity fell from 20 to 11, and the code was split from 1 function into 9. Total complexity rose from 20 to 28 because each new function adds its own baseline complexity, which is normal when decomposing code. The characterization tests passed 15 of 15 both before and after, which supports the claim that behavior was preserved.
+
+The other options don't hold up. A rise in total complexity from splitting isn't a failure by itself, and the passing tests argue against it. Nothing in the table shows business rules were removed. And the tests still pass after the change, so they clearly still exercise the code.
+
+From the deductions shown in the image, approximately what share of the total deduction comes from the complexity term?
+Question 9 options:
+
+8.8%
+
+5.2%
+
+4.6%
+
+2.7%
+
+The complexity term's share is about 5.2%.
+
+The three deductions total 52.1 + 32.3 + 4.6 = 89.0 points. The complexity term's share is 4.6 ÷ 89.0 ≈ 5.2%.
+
+Select ALL statements consistent with Lehman's laws of continuing change and increasing complexity.
+Question 10 options:
+
+A system used in the real world must keep being adapted, or it becomes progressively less satisfactory
+
+As a system evolves, its complexity grows unless work is done to maintain or reduce it
+
+Reducing complexity therefore has to be deliberate, budgeted work
+
+Complexity naturally decreases as corrective changes remove defects
+
+A system that stops changing has reached its finished, ideal state
+
+The statements consistent with Lehman's laws are 1, 2, and 3.
+
+"A system used in the real world must keep being adapted, or it becomes progressively less satisfactory" is consistent. This is the law of continuing change.
+"As a system evolves, its complexity grows unless work is done to maintain or reduce it" is consistent. This is the law of increasing complexity.
+"Reducing complexity therefore has to be deliberate, budgeted work" is consistent. Since complexity grows by default, reducing it requires intentional effort.
+"Complexity naturally decreases as corrective changes remove defects" is inconsistent. Corrective changes can still add complexity, and the laws say complexity rises without deliberate work to counter it.
+"A system that stops changing has reached its finished, ideal state" is inconsistent. The laws say a system used in the real world degrades if it stops adapting, so stopping change is not an ideal state.
+
+The chart compares two plans for features that take 3 days each in clean code and 7 days each with the cruft; cleaning up first costs 9 days. From which feature onward is the clean-up plan cheaper in total?
+Question 11 options:
+
+From the 3rd feature
+
+From the 4th feature
+
+Never; the clean-up plan always costs more
+
+From the 2nd feature
+
+The clean-up plan becomes cheaper from the 3rd feature.
+
+At 2 features, keeping the cruft totals 14 days and cleaning up first totals 15, so the cruft plan is still cheaper. At 3 features, the cruft plan reaches 21 days and the clean-up plan reaches 18, so clean-up is cheaper from there on.
+
+In Feathers' legacy code change algorithm, which step comes immediately before writing tests?
+Question 12 options:
+
+Identify change points
+
+Break dependencies
+
+Make changes and refactor
+
+Find test points
+
+Break dependencies comes immediately before writing tests.
+
+Feathers' algorithm runs: identify change points, break dependencies, write tests, then make changes and refactor. Breaking dependencies creates the seams that make the code testable, so it has to happen before the tests are written.
+
+Using the definition of technical debt taught (shortcuts whose cost falls on internal qualities), select ALL items that ARE technical debt in RoomBook.
+Question 13 options:
+
+Booking limits written as unexplained numbers scattered through one function
+
+No automated tests on the booking rules
+
+A framework version pinned past its end of support
+
+A waitlist feature that has been requested but not yet built
+
+A user-visible failure in which confirmation emails are never sent
+
+Defining technical debt through its effect on internal quality.
+
+The items that are technical debt in RoomBook are 1, 2, and 3.
+
+Booking limits written as unexplained numbers scattered through one function is debt. The shortcut makes the code harder to change safely, which is an internal quality cost.
+No automated tests on the booking rules is debt. Without tests, every change costs more to verify and carries more risk.
+A framework version pinned past its end of support is debt. Deferring the upgrade keeps the cost in the codebase, in security exposure and in the difficulty of future changes.
+A waitlist feature that has been requested but not yet built is not debt. It's unbuilt scope, with no shortcut taken and no internal cost incurred yet.
+A user-visible failure in which confirmation emails are never sent is a defect, not debt. Its cost falls on users, not on the internal qualities of the code.
+
+The plot shows six files of one service. Using the hotspot idea (interest is paid where complex code keeps changing), which file should be repaid first?
+Question 14 options:
+
+File A
+
+File C
+
+File D
+
+File B
+
+File C should be repaid first.
+
+Hotspots are files where high complexity and frequent change coincide, since that's where interest is paid most often. Multiplying commits by complexity gives a rough score: C is about 260 × 150 = 39,000, D is 300 × 90 = 27,000, B is 420 × 30 = 12,600, A is 40 × 210 = 8,400, E is 90 × 120 = 10,800, and F is 150 × 60 = 9,000. C scores highest.
+
+File A is the most complex but rarely changes, so paying its debt now would save little. File B changes often but is simple, so it costs less per change. File D is the second-highest hotspot, so it's next after C.
+
+A legacy function scores cyclomatic complexity 20 (above the limit of 10) yet its maintainability index (47.9) is ranked A by radon. What best explains the disagreement?
+Question 15 options:
+
+The index is dominated by size and volume terms; complexity carries only a small share of its deductions
+
+The maintainability index already rewards the function for having comments
+
+radon miscounts boolean operators, so the complexity of 20 is inflated
+
+Complexity above 10 matters only for object-oriented code, which the index ignores
+
+The best explanation is the index is dominated by size and volume terms; complexity carries only a small share of its deductions.
+
+The maintainability index is built from a size term, a volume term, a complexity term, and optionally a comment term. For the function in the earlier chart, the size term deducted 52.1 points, the volume term 32.3, and the complexity term only 4.6. A complexity score of 20 is a real warning, but in this index it has little weight, so the function still ranks A. The index measures overall maintainability, while cyclomatic complexity flags a specific risk, which is why the two can disagree.
+
+The other options don't hold. The comment term doesn't explain why this particular function scores A. Radon counts boolean operators as part of the complexity measure, so there's no evidence of miscounting. And the complexity limit applies to any code, not only object-oriented code.
+
+A 3,200-line component has 40 hours of remediation estimates. Using the grid in the image, what grade does it get with the default of 30 minutes per line, and what grade if the per-line cost is set to 10 minutes?
+Question 16 options:
+
+A, then A
+
+A, then B
+
+C, then E
+
+B, then C
+
+The answer is A, then B.
+
+At 30 minutes per line: development cost is 3,200 × 0.5 h = 1,600 h. The debt ratio is 40 ÷ 1,600 = 2.5%, which falls in the A band (≤ 5%).
+At 10 minutes per line: development cost is 3,200 × (10 ÷ 60) ≈ 533 h. The debt ratio is 40 ÷ 533 = 7.5%, which falls in the B band (6–10%).
+
+The remediation estimate is the same in both cases. Only the per-line cost changes, and that changes the denominator, so the grade drops from A to B.
+
+The image shows an AI cleanup of a function whose original computed duration with (finish - begin).seconds / 3600. Which line changes the result for bookings that span more than one day?
+Question 17 options:
+
+Line 5
+
+Line 2
+
+Line 9
+
+Line 7
+
+The answer is Line 5.
+
+The original computed duration with (finish - begin).seconds, which discards the days component of the timedelta. A three-day booking, for example, would appear to last only its leftover hours. Line 5 compares the full timedelta, finish - begin > timedelta(hours=cap), so a multi-day booking is now measured correctly and can be rejected with ERR2. That is a behavior change, which the proposed cleanup said must not happen.
+
+The image lists four RoomBook change requests. Which pairing is correct under the five-category classification of maintenance?
+Question 18 options:
+
+R is preventive and S is adaptive
+
+Q is additive and R is corrective
+
+Q is adaptive and R is perfective
+
+P is preventive and S is perfective
+
+The correct pairing is Q is adaptive and R is perfective.
+
+Q switches sign-in to a new identity provider. That's a change forced by the environment, so it's adaptive.
+R restructures the search code while keeping results identical. That improves the code's structure without changing behavior, so it's perfective.
+
+The other options fail on individual requests. P fixes a reported bug, which is corrective, so option 4 is wrong. S adds a new waitlist feature, which is additive rather than adaptive, so option 1 is wrong. Option 2 labels Q additive, but Q adapts to a changed environment rather than adding a feature.
+
+What is the mutation score for the results in the image?
+Question 19 options:
+
+17.6%
+
+73.9%
+
+15.0%
+
+85.0%
+
+The mutation score is 85.0%.
+
+Mutation score is the killed mutants divided by the total mutants: 102 ÷ (102 + 18) = 102 ÷ 120 = 85.0%.
+
+Counting decisions the way radon does (each if, loop, and boolean and/or adds one, plus one for the function), what is the cyclomatic complexity of the function in the image?
+Question 20 options:
+
+7
+
+6
+
+3
+
+4
+
+The cyclomatic complexity is 7.
+
+Starting from the base of 1, the function adds:
+
+Line 2: if (+1) and or (+1)
+Line 4: for (+1)
+Line 5: if (+1) and and (+1)
+Line 7: or (+1)
+
+That's 1 + 6 = 7.
+
+In the same AI cleanup, the original treated every status except 'cancelled' as active. Which line lets a 'pending' reservation stop blocking the room?
+Question 5 options:
+
+Line 3
+
+Line 10
+
+Line 9
+
+Line 5
+
+The answer is Line 9.
+
+This question matches the earlier "Proposed AI cleanup" image, not the one you just sent. Line 9 of that cleanup keeps only reservations whose status is "confirmed", and line 10 checks overlaps only against that live list. A 'pending' reservation is therefore excluded from live and no longer blocks the room. Line 3 checks whether the booking starts in the past, line 5 checks duration, and neither touches reservation status.
+
+The image you attached this time is reminders.py (reminder_due), which has no status filter, so it doesn't answer this question.
+
+how did you arrive at this conclusion
+
+Tracing how the cleanup filter was chosen.
+
+I matched the question to the "Proposed AI cleanup" image you shared earlier, which contains the full allowed() function. Here is the reasoning:
+
+The question asks which line stops a 'pending' reservation from blocking a room. A reservation blocks a room only if it's in the list the overlap check uses.
+Line 9 builds that list: live = [r for r in reservations if r["status"] == "confirmed"]. Only confirmed reservations get through, so a pending one is dropped here.
+Line 10 checks overlaps only against live: any(r["room"] == room and begin < r["end"] and r["start"] < finish for r in live). Because pending reservations were filtered out at line 9, they can't trigger ERR5.
+The other lines don't touch status. Line 3 rejects bookings that start in the past, line 5 checks duration, and line 7 checks the allowed hours. None of them looks at status.
+
+I also need to correct my earlier answer. When you first asked, I said I couldn't see the code, but the cleanup was already in our conversation. I should have connected it then. The image you sent this time (reminders.py) doesn't contain a status filter, so it isn't the source for this question.
+
+
+
+============================================================================
+
+
+
+
+
+CHAPTER 8 - CI/CD, DevSecOps, and Branch Protection
+
+The package job has the condition if: github.ref == 'refs/heads/main', and the workflow uses concurrency with cancel-in-progress: ${{ github.event_name == 'pull_request' }}. Select all that apply.
+Question 2 options:
+
+deploy-production rebuilds the package from source so that it matches production
+
+On a pull request, package, deploy-staging and deploy-production are skipped
+
+lint, unit (3.12) and unit (3.13) start at the same time
+
+On main, a newer push cancels a run that is half-way through deploy-staging
+
+If unit (3.13) fails, integration, package and both deploy jobs are skipped
+
+Correct answers: options 2, 3 and 5. I don't have the workflow file itself, so this assumes the usual layout: lint and the unit matrix have no needs, integration needs unit, package needs integration, and each deploy job depends on the one before it.
+
+✅ On a pull request, package, deploy-staging and deploy-production are skipped. On a PR, github.ref is refs/pull/<n>/merge, not refs/heads/main, so the if condition is false and package is skipped. Both deploy jobs depend on package, and a job whose dependency was skipped is skipped too.
+
+✅ lint, unit (3.12) and unit (3.13) start at the same time. None of them has a needs, so they all run in parallel as soon as the workflow starts. Each matrix entry runs as its own job.
+
+✅ If unit (3.13) fails, integration, package and both deploy jobs are skipped. A matrix job counts as failed if any entry fails. With fail-fast on, which is the default, the failure also cancels unit (3.12). Integration needs unit, so it's skipped, and the skip passes down the whole chain.
+
+❌ On main, a newer push cancels a run that is halfway through deploy-staging. For a push, github.event_name is push, so cancel-in-progress evaluates to false. The newer run waits in the queue until the current one finishes. Cancellation only applies to pull requests, which keeps deployments from being cut off partway through.
+
+❌ deploy-production rebuilds the package from source so that it matches production. Pipelines like this follow a "build once, deploy many" approach. The package job builds a single artifact, and both staging and production download and deploy that same artifact. That way production gets exactly what was tested in staging. Rebuilding from source could produce something different from what was tested.
+
+Each branch's tests pass on its own. Ana's branch merges first, then Ben's, and Git reports no conflict. What happens when the full test suite runs on the merged main?
+Question 3 options:
+
+All tests pass, because each branch was already green before merging
+
+test_one_hour_is_fine fails, because duration() now returns 60 for one hour and 60 > MAX_HOURS
+
+Both of Ben's tests fail, because MAX_HOURS is now compared with minutes
+
+test_three_hours_is_refused fails, because duration() now returns 180 for three hours
+
+Inferring how two changes conflict.
+
+Answer: test_one_hour_is_fine fails, because duration() now returns 60 for one hour and 60 > MAX_HOURS
+
+I can't see the code, so this assumes the usual setup for this question: Ana changed duration() to return minutes instead of hours, and Ben added a limit check against MAX_HOURS (a small number like 2), written when duration() still returned hours.
+
+Git reports no conflict because the two branches changed different lines. Git checks only whether the same lines were edited, not whether the code still makes sense once combined. After the merge, Ben's check compares minutes with an hour limit:
+
+test_one_hour_is_fine: duration() returns 60, and 60 > MAX_HOURS, so a one-hour booking is wrongly refused. This test fails.
+test_three_hours_is_refused: duration() returns 180, which is also greater than MAX_HOURS, so the booking is refused, which is what the test expects. This test still passes, but for the wrong reason.
+
+Why the other options are wrong:
+
+"All tests pass" ignores that each branch was tested only against the old main. Neither branch's tests ever ran with both changes together.
+"Both of Ben's tests fail" is half right: the comparison is now broken, but the three-hour test still gets the refusal it expects.
+"test_three_hours_is_refused fails" has it backwards: 180 still exceeds the limit, so that test passes.
+
+The lesson is that a clean merge doesn't guarantee correct code. This is why CI should run the full test suite on the merged result, not just on each branch separately.
+
+A private repository on GitHub Free uses standard Linux 2-core runners. On every pull-request push the workflow runs lint (1 minute), a unit job with a two-version matrix (3 minutes per version), and integration (5 minutes); package and deploy jobs are skipped. Three developers each push 4 times a day for 20 working days. Using the monthly quota and per-minute price from the lecture, what do the minutes over the quota cost?
+Question 4 options:
+
+$0.00, because lint and unit run in parallel
+
+$5.28
+
+$0.96
+
+$17.28
+
+Answer: $5.28
+
+Minutes per run: GitHub bills every job separately, so running jobs in parallel doesn't reduce billed minutes.
+lint: 1 minute
+unit: 3 minutes × 2 versions = 6 minutes
+integration: 5 minutes
+Total: 12 minutes per push
+Pushes per month: 3 developers × 4 pushes × 20 days = 240 pushes
+Monthly usage: 240 × 12 = 2,880 minutes
+Over the quota: GitHub Free includes 2,000 minutes a month for private repositories, so 2,880 − 2,000 = 880 extra minutes
+Cost: 880 × $0.006 per minute (the standard Linux 2-core rate) = $5.28
+
+Why the other options are wrong:
+
+$0.00 assumes parallel jobs share billed time. They don't, because each job's minutes are counted on their own.
+$17.28 is 2,880 × $0.006, which charges for every minute and ignores the 2,000 free ones.
+$0.96 comes from a wrong per-run total, such as counting only the longest parallel path instead of adding up every job.
+
+Which statements about rulesets and required status checks are true Select all that apply.
+Question 5 options:
+
+In a private repository on GitHub Free, rulesets are enforced just as in a public one
+
+If a path filter skips the whole workflow, its required check stays Pending and the PR cannot merge
+
+When several rulesets target one branch, the least restrictive version of each rule applies
+
+Unless an expected source such as GitHub Actions is set, anyone with write access can post a status with the required name
+
+Required checks are chosen by name from checks that succeeded in the last seven days
+
+A merge queue works unchanged, because it reuses the pull_request event
+
+Correct answers: options 2, 4 and 5.
+
+✅ If a path filter skips the whole workflow, its required check stays Pending and the PR cannot merge. When paths: or paths-ignore: stops the workflow from running, its jobs never report any status. GitHub treats a missing required check as "Expected — waiting for status," not as passed, so the PR stays blocked. A common workaround is to filter inside the workflow, for example with a changes-detection job, so the required job still runs and reports a result.
+
+✅ Unless an expected source such as GitHub Actions is set, anyone with write access can post a status with the required name. A required check is matched by its name. Without a pinned source, anyone with write access could use the commit status API to post a "success" status under that name and satisfy the rule without the real check ever running.
+
+✅ Required checks are chosen by name from checks that succeeded in the last seven days. The selection list shows only checks that have recently run in the repository. A brand-new workflow has to run once before its check shows up and can be chosen.
+
+❌ In a private repository on GitHub Free, rulesets are enforced just as in a public one. On GitHub Free, rulesets and branch protection are enforced only for public repositories. For private repositories, enforcement requires a paid plan such as Pro, Team or Enterprise.
+
+❌ When several rulesets target one branch, the least restrictive version of each rule applies. It's the reverse. Rules from all matching rulesets stack, and the most restrictive version of each rule applies.
+
+❌ A merge queue works unchanged, because it reuses the pull_request event. A merge queue triggers the merge_group event, not pull_request. If the workflow doesn't list merge_group under on:, the required checks never run for the queued merge, and the queue stalls.
+
+About the integration job in the image (Django with django-mongodb-backend), choose the true statements. Select all that apply.
+Question 6 options:
+
+The mongo:8.0 service container is created for this job and destroyed when the job ends
+
+A MongoDB replica set is required for Django's test runner to work in this job
+
+With this backend, Django's TestCase isolates tests by rolling back a transaction after each test
+
+The health-check options make the steps wait until MongoDB answers a ping, avoiding a connection-refused race
+
+Service containers like this one require a Linux runner
+
+Correct answers: options 1, 4 and 5. I can't see the image, so this assumes a typical setup: a mongo:8.0 service container started as a standalone server, with --health-cmd options that run a ping.
+
+✅ The mongo:8.0 service container is created for this job and destroyed when the job ends. Service containers belong to a single job. GitHub starts a fresh container before the job's steps and removes it once the job finishes, so every run starts with an empty, clean database.
+
+✅ The health-check options make the steps wait until MongoDB answers a ping, avoiding a connection-refused race. Without a health check, the steps could start while MongoDB is still booting, and the first connection would fail. With --health-cmd (for example, mongosh --eval "db.adminCommand('ping')") plus an interval and retries, the runner waits for the container to report healthy before running any steps.
+
+✅ Service containers like this one require a Linux runner. GitHub Actions supports service containers only on Linux runners, because they depend on Docker. Windows and macOS runners can't use them.
+
+❌ A MongoDB replica set is required for Django's test runner to work in this job. MongoDB transactions do need a replica set, but the test runner itself works fine with a standalone server like the plain mongo:8.0 service. The backend detects that transactions aren't available and handles test isolation another way.
+
+❌ With this backend, Django's TestCase isolates tests by rolling back a transaction after each test. That's how TestCase works with SQL databases. On a standalone MongoDB there are no transactions, so the backend can't roll back. Instead, it isolates tests by clearing the data between them, similar to how TransactionTestCase works.
+
+Which design rules and findings about AI tools in CI/CD match the lecture? Select all that apply.
+Question 7 options:
+
+An AI step should post advisory comments rather than be a required gate, because its verdicts can vary between runs
+
+Passing untrusted text through an environment variable fully protects an AI agent from prompt injection
+
+The 2025 evaluation of an AI pull-request reviewer found that it reliably flagged known vulnerabilities
+
+On untrusted triggers, an AI step should get a read-only token, no secrets, and no shell access
+
+In Pearce et al. (IEEE S&P 2022), about 40% of 1,689 programs generated for 89 security-relevant scenarios contained the targeted vulnerability
+
+Correct answers: options 1, 4 and 5.
+
+✅ An AI step should post advisory comments rather than be a required gate, because its verdicts can vary between runs. AI models aren't deterministic, so the same code can pass on one run and fail on the next. A required check needs to give the same answer every time, so AI output fits better as review comments that a human weighs.
+
+✅ On untrusted triggers, an AI step should get a read-only token, no secrets, and no shell access. This follows the principle of least privilege. If injected text tricks the agent, it can't push code, leak credentials or run commands, so the damage stays limited.
+
+✅ In Pearce et al. (IEEE S&P 2022), about 40% of 1,689 programs generated for 89 security-relevant scenarios contained the targeted vulnerability. That's the main finding of "Asleep at the Keyboard?", the study of GitHub Copilot's code security.
+
+❌ Passing untrusted text through an environment variable fully protects an AI agent from prompt injection. Environment variables prevent script injection, meaning the text can't be spliced into a shell command through ${{ }} expansion. The AI model still reads that text, though, and instructions hidden inside it can still steer the model. This helps, but it doesn't fully protect anything.
+
+❌ The 2025 evaluation of an AI pull-request reviewer found that it reliably flagged known vulnerabilities. That evaluation found the reviewer missed many known vulnerabilities and gave inconsistent results. That's part of why AI review is treated as advisory and not as a security gate.
+
+A ruleset requires only the integration check. A pull request breaks a unit test, so the unit job fails. What happens, and what changes if the team requires the ci-gate job in the image instead?
+Question 8 options:
+
+The required check stays Pending forever; ci-gate fixes this by cancelling the workflow
+
+Integration is skipped, which counts as failing, so the PR is already blocked; ci-gate only adds a summary message
+
+Integration still runs and fails on its own; ci-gate is needed only for merge queues
+
+Integration is skipped, a skipped job counts as passing, and the PR can merge; ci-gate runs anyway and exits 1 because a needed job failed, so the PR is blocked
+
+Answer: Integration is skipped, a skipped job counts as passing, and the PR can merge; ci-gate runs anyway and exits 1 because a needed job failed, so the PR is blocked
+
+Without ci-gate: Integration has needs: unit, so when unit fails, integration is skipped. GitHub treats a skipped job as successful for required status checks. Because integration is the only required check, the PR shows as mergeable even though a unit test is broken. That's a dangerous gap.
+
+With ci-gate: A gate job like this usually has two key features:
+
+yaml
+ci-gate:
+  if: always()
+  needs: [lint, unit, integration]
+  runs-on: ubuntu-latest
+  steps:
+    - run: exit 1
+      if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+if: always() makes the gate run even when an earlier job failed, so it's never skipped.
+It checks the result of each needed job and exits with code 1 if any of them failed or was cancelled.
+
+Making ci-gate the single required check means any failure in the pipeline blocks the merge. You also don't have to update the ruleset every time you add or rename a job.
+
+Why the other options are wrong:
+
+"Stays Pending forever" applies when a workflow never runs at all, for example because a path filter skipped it. Here the workflow runs and the job is skipped, which reports a result.
+"Skipped counts as failing" gets GitHub's rule backwards. Skipped counts as passing.
+"Integration still runs and fails" ignores needs:. A job whose dependency failed doesn't run.
+
+Which statements about pinning in CI match the lecture? Select all that apply.
+Question 9 options:
+
+ubuntu-latest moves from Ubuntu 24.04 to 26.04 in a gradual rollout from 19 October to 19 November 2026, and during it a job may land on either image
+
+A lint configuration stored outside the repository can make the same code pass on one machine and fail on another
+
+Pinned versions stop drifting but also stop receiving fixes, so upgrade deliberately in a commit of its own
+
+django-mongodb-backend 6.1.0 accepts any Django release from 6.1 onward, including 6.2
+
+The current major version of actions/checkout is v4, as most tutorials show
+
+Correct answers: options 1, 2 and 3.
+
+✅ ubuntu-latest moves from Ubuntu 24.04 to 26.04 in a gradual rollout from 19 October to 19 November 2026, and during it a job may land on either image. GitHub announced that the ubuntu-latest label will migrate from Ubuntu 24.04 to Ubuntu 26.04, rolling out gradually between October 19 and November 19, 2026. Because the rollout is gradual, two runs of the same workflow on the same day can land on different images. Since today is October 28, this is happening right now. github computingforgeeks
+
+✅ A lint configuration stored outside the repository can make the same code pass on one machine and fail on another. If the rules come from a global or user-level config file, each developer and the CI runner may be checking against different rules. Committing the config file to the repository keeps everyone on the same rules.
+
+✅ Pinned versions stop drifting but also stop receiving fixes, so upgrade deliberately in a commit of its own. Pinning trades surprise breakage for manual upkeep. Putting each upgrade in its own commit means that if something breaks, you know exactly which change caused it and can revert just that.
+
+❌ django-mongodb-backend 6.1.0 accepts any Django release from 6.1 onward, including 6.2. The backend's version number tracks Django's major and minor version, so 6.1.x supports only Django 6.1.x. Django 6.2 needs a matching 6.2 release of the backend.
+
+❌ The current major version of actions/checkout is v4, as most tutorials show. v4 is outdated. Up-to-date examples already use actions/checkout@v6. This option is the lecture's warning about copying versions from old tutorials without checking. devopsboys
+
+Sources:
+
+GitHub Changelog – Ubuntu 26 generally available and latest migration
+ComputingForGeeks – Ubuntu 26.04 rollout behavior
+DevOpsBoys – GitHub Actions Ubuntu 26 Migration
+
+The workflow in the image runs when an issue is opened. An outsider opens an issue with the title shown. What does the step print on the runner?
+Question 10 options:
+
+Nothing, because actionlint stops the run when the expression is evaluated
+
+Two lines: Triage Bug, then INJECTED as followed by the runner's user name
+
+Nothing, because GitHub rejects issue titles that contain double quotes
+
+One line: the full title printed literally, quotes and $(whoami) included
+
+Answer: Two lines: Triage Bug, then INJECTED as followed by the runner's user name
+
+I can't see the image, so this assumes the classic setup: a run: step that puts the title directly into a shell command, for example:
+
+yaml
+- run: echo "Triage ${{ github.event.issue.title }}"
+
+with a title like Bug"; echo "INJECTED as $(whoami).
+
+Why it happens: GitHub replaces ${{ }} expressions before the shell sees the script. The title is pasted into the script as raw text, so the shell receives:
+
+bash
+echo "Triage Bug"; echo "INJECTED as $(whoami)"
+
+The attacker's " closes the original string, ; starts a new command, and $(whoami) runs on the runner. The output is:
+
+Triage Bug
+INJECTED as runner
+
+This is script injection. A harmless whoami proves that an outsider can run any command they like, such as one that steals the GITHUB_TOKEN or secrets.
+
+Why the other options are wrong:
+
+actionlint is a static checker you run on workflow files. It can warn about this pattern, but it doesn't run during the workflow and can't stop it.
+GitHub doesn't reject quotes in issue titles. Any text is allowed.
+Printing the title literally is what happens with the fix: pass the title through an environment variable and quote it in the script:
+yaml
+- env:
+    TITLE: ${{ github.event.issue.title }}
+  run: echo "Triage $TITLE"
+
+There the shell treats $TITLE as data, so the quotes and $(whoami) are printed as plain text instead of being run.
+
+About the script-injection case and its fix (passing the title through an environment variable), choose the true statements. Select all that apply.
+Question 11 options:
+
+In the environment-variable version, the shell expands $TITLE as a value and prints the title literally
+
+actionlint flags the vulnerable version for using potentially untrusted input in an inline script
+
+Exploiting the vulnerable version requires write access to the repository
+
+GitHub substitutes ${{ ... }} expressions into the script text before the shell starts
+
+The same environment-variable technique also stops prompt injection against an AI agent that reads the issue
+
+Correct answers: options 1, 2 and 4.
+
+✅ In the environment-variable version, the shell expands $TITLE as a value and prints the title literally. When $TITLE sits inside double quotes, the shell substitutes its value as plain data. It doesn't reread that value as code, so the quotes, ; and $(whoami) in the title are printed as ordinary characters and never run.
+
+✅ actionlint flags the vulnerable version for using potentially untrusted input in an inline script. actionlint has a check for this pattern. It warns when an untrusted value such as github.event.issue.title is used directly in a run: script, and it recommends passing the value through an environment variable instead.
+
+✅ GitHub substitutes ${{ ... }} expressions into the script text before the shell starts. This is why the attack works. The expression is replaced with the raw title first, and the shell then runs the result as if the attacker's text had been written into the workflow.
+
+❌ Exploiting the vulnerable version requires write access to the repository. Opening an issue on a public repository requires only a GitHub account, so any outsider can trigger the workflow. That's what makes this so dangerous.
+
+❌ The same environment-variable technique also stops prompt injection against an AI agent that reads the issue. The environment variable protects the shell, but an AI agent still reads the title's text and can follow instructions hidden in it. Prompt injection has to be limited in other ways, such as a read-only token, no secrets, no shell access, and treating the AI's output as advisory only.
+
+The image shows excerpts from a security workflow. Choose the true statements. Select all that apply.
+Question 12 options:
+
+GitHub verifies that the comment # v7.0.1 matches the pinned SHA
+
+SHA pins update automatically when the publisher releases a security fix
+
+Line 18 stops checkout from leaving the job's token in the local git configuration for later steps
+
+Since v7, checkout refuses to check out fork code in pull_request_target and workflow_run workflows unless explicitly allowed
+
+Line 16 references the action by a full commit SHA, the only immutable way to reference an action
+
+Correct answers: options 3, 4 and 5. I can't see the image, so this assumes line 16 is uses: actions/checkout@<full SHA> # v7.0.1 and line 18 is persist-credentials: false.
+
+✅ Line 18 stops checkout from leaving the job's token in the local git configuration for later steps. By default, checkout saves the GITHUB_TOKEN in .git/config so later git commands can authenticate. persist-credentials: false removes it after the checkout, so later steps or any malicious code can't read the token from disk.
+
+✅ Since v7, checkout refuses to check out fork code in pull_request_target and workflow_run workflows unless explicitly allowed. This is a v7 change. When a fork's code is requested under these triggers, the action stops with an error instead of quietly checking it out. A workflow that truly needs that code has to opt in with allow-unsafe-pr-checkout: true.
+
+✅ Line 16 references the action by a full commit SHA, the only immutable way to reference an action. Tags such as v7 or v7.0.1 can be moved to point at different code, which has happened in supply-chain attacks. A full 40-character commit SHA always points to the same code.
+
+❌ GitHub verifies that the comment # v7.0.1 matches the pinned SHA. The comment is only a note for people and tools like Dependabot or Renovate. GitHub ignores it, so a wrong or misleading comment wouldn't be caught.
+
+❌ SHA pins update automatically when the publisher releases a security fix. That is the trade-off of pinning. A SHA never changes, so you have to update it yourself, usually through Dependabot or Renovate pull requests.
+
+Correction to my answer for question 9: I said up-to-date examples use actions/checkout@v6, but the current major version is v7. GitHub released it as generally available on June 18, 2026. The answer to that question doesn't change, because v4 is still outdated.
+
+Sources:
+
+GitHub Changelog – Safer pull_request_target defaults for GitHub Actions checkout
+actions/checkout README mirror – Checkout v7
+actions/checkout PR #2500
+
+The set of DORA software delivery metrics has changed over time. Which metric was added in 2024, turning four key metrics into five?
+Question 13 options:
+
+Mean time to recover
+
+Failed deployment recovery time
+
+Deployment rework rate
+
+Change fail rate
+
+Answer: Deployment rework rate
+
+The 2024 DORA report added deployment rework rate: the share of deployments that are unplanned and made to fix a problem users ran into in production. The five metrics are now:
+
+Change lead time
+Deployment frequency
+Change fail rate
+Failed deployment recovery time
+Deployment rework rate (added in 2024)
+
+Why the other options are wrong:
+
+Mean time to recover was one of the original four metrics. It was renamed, not added.
+Failed deployment recovery time is that renamed metric, replacing mean time to recover in 2023 to focus on recovery from failed deployments specifically.
+Change fail rate has been one of the core metrics from the start.
+
+Consider the merged main from the two-branch case in the lecture (Ana changed duration() to return minutes; Ben added a two-hour limit that calls duration()). Select all that apply.
+Question 14 options:
+
+It is a textual conflict, which Git would have reported if the branches had merged in the opposite order
+
+The test run on the merged main reported two failures
+
+Only a test that runs on the integrated code can detect this kind of conflict
+
+test_three_hours_is_refused still passed on the broken main, but for the wrong reason
+
+Git merged the two branches without reporting any conflict
+
+Correct answers: options 3, 4 and 5.
+
+✅ Only a test that runs on the integrated code can detect this kind of conflict. This is a semantic conflict: each branch is correct on its own, and the bug exists only once both changes are combined. Neither branch's tests could catch it, because neither branch had the other's change. Only running tests on the merged result reveals it.
+
+✅ test_three_hours_is_refused still passed on the broken main, but for the wrong reason. duration() now returns 180 for three hours, and 180 > 2, so the booking is refused as the test expects. The test would pass even if the limit were broken in other ways, though, because the comparison is now minutes against hours.
+
+✅ Git merged the two branches without reporting any conflict. Ana and Ben edited different lines, and Git only checks for overlapping edits. It has no idea that Ben's code depends on what duration() returns.
+
+❌ It is a textual conflict, which Git would have reported if the branches had merged in the opposite order. It's a semantic conflict, not a textual one. The two branches touch different lines, so merging them in either order produces the same clean merge with the same hidden bug.
+
+❌ The test run on the merged main reported two failures. Only test_one_hour_is_fine fails, because 60 minutes > 2 wrongly refuses a one-hour booking. The three-hour test still passes, as explained above.
+
+The lecture read the Hilton et al. (ASE 2016) study of CI adoption the way a reviewer would. Which reported comparison is the most persuasive, because it partly controls for the possibility that popular projects are simply different?
+Question 15 options:
+
+The same projects released 0.34 times a month before adopting CI, versus 0.54 with CI
+
+40% of all projects used a CI service, versus 70% of the most-starred projects
+
+Pull requests with a CI status were merged a median of 1.6 hours sooner
+
+Projects with CI released 0.54 times a month, versus 0.24 for projects without CI
+
+Answer: The same projects released 0.34 times a month before adopting CI, versus 0.54 with CI
+
+This is a within-project (before-and-after) comparison. Each project is compared with itself, so stable traits such as popularity, team size, experience and culture are held constant. If release frequency rose after CI was adopted, those traits can't explain the change, because they didn't change.
+
+It only partly controls for confounding, as the question says. Other things could have changed at the same time CI was adopted, such as a growing team or a maturing project. There's no randomized control group, so it still shows correlation, not proof of cause.
+
+Why the other options are weaker:
+
+40% of all projects vs. 70% of the most-starred projects shows that popular projects use CI more often. It says nothing about whether CI causes any benefit, and it's exactly the "popular projects are different" pattern the question warns about.
+Pull requests merged a median of 1.6 hours sooner compares PRs with and without CI status, possibly across different projects. Projects that set up CI may simply review faster for other reasons.
+0.54 vs. 0.24 releases per month for projects with and without CI is a between-project comparison. Projects that adopt CI may already be more active or better organized, so this gap mixes CI's effect with existing differences between projects.
+
+The lecture examined the widely cited chart claiming a defect costs about 100 times more to fix in production than in design, attributed to the 'IBM Systems Sciences Institute'. What did tracing the claim show?
+Question 16 options:
+
+The true factor turned out to be about 1,000 times, so the chart understates the cost
+
+It led back to course notes from 1981 or earlier with no published data, and a later study of 171 projects found time to fix usually did not differ significantly by phase
+
+It was confirmed by a controlled IBM experiment, which is why NIST SP 800-204D requires shift-left
+
+It came from the DORA research program's practitioner surveys
+
+Answer: It led back to course notes from 1981 or earlier with no published data, and a later study of 171 projects found time to fix usually did not differ significantly by phase
+
+When researchers such as Laurent Bossavit, in The Leprechauns of Software Engineering, traced the citations back, the "IBM Systems Sciences Institute" source turned out to be internal training course notes from around 1981. No published dataset, method or study supports the 100× figure. It spread for decades because each author cited an earlier citation rather than the original evidence.
+
+The later study is Menzies et al., "Are delayed issues harder to resolve?" Using data from 171 software projects, it found that the time to fix an issue usually did not rise significantly depending on the phase in which it was found. That directly contradicts the chart.
+
+Why the other options are wrong:
+
+About 1,000× goes in the wrong direction. Tracing the claim weakened it rather than finding an even bigger factor.
+A controlled IBM experiment never existed, which is the whole point. NIST SP 800-204D does recommend shift-left security practices, but it doesn't rest on this chart.
+The DORA research program began in the 2010s and measures delivery performance through surveys. It has nothing to do with this 1981-era claim.
+
+The lesson for a reviewer: a widely repeated number isn't evidence. Trace it back to the original data before relying on it.
+
+The image shows lines 23-33 of a security workflow. Before --fail-level WARNING was added to line 33, the deployment check on the example service's original settings reported four security warnings. What did that step do?
+Question 17 options:
+
+Was skipped, because DJANGO_SECURE was set to 1
+
+Exited with code 1, turning the build red
+
+Exited with code 0, so the step and the build stayed green despite the warnings
+
+Exited with code 5, because no deployment target was configured
+
+Answer: Exited with code 0, so the step and the build stayed green despite the warnings
+
+I can't see the image, but line 33 is presumably Django's deployment check:
+
+bash
+python manage.py check --deploy
+
+By default, Django's system check framework exits with a non-zero code only for messages at ERROR level or above. The --deploy security checks, such as a missing SECURE_HSTS_SECONDS or SESSION_COOKIE_SECURE, are reported as WARNINGs. The command printed all four warnings and then exited with code 0, so GitHub Actions treated the step as successful and the build stayed green.
+
+Adding --fail-level WARNING lowers the threshold, so warnings now produce a non-zero exit code and fail the step. That turns the warnings into an actual gate instead of text nobody reads in the log.
+
+Why the other options are wrong:
+
+Skipped because DJANGO_SECURE was set to 1: an environment variable doesn't skip a step. Only an if: condition on the step can do that.
+Exited with code 1: that's what happens after adding --fail-level WARNING. Without it, warnings alone don't cause failure.
+Exited with code 5: check --deploy doesn't need a deployment target. It only inspects the settings, and code 5 isn't one of its exit codes.
+
+The broader lesson is that a security check that prints warnings but exits 0 gives a false sense of safety. A CI check only enforces something if it fails the build.
+
+A pipeline deploys automatically to staging. Its deploy-production job uses environment: production, and that environment has a required-reviewer protection rule. The team deletes the rule in the repository settings. What changes?
+Question 18 options:
+
+Nothing changes, because environment protection rules apply only to staging
+
+The practice falls back to Continuous Integration only, because no release gate remains
+
+The YAML does not change; the practice becomes Continuous Deployment, and every change that passes the automated stages reaches production with no human gate
+
+The workflow fails validation until the environment: line is removed from the YAML
+
+Answer: The YAML does not change; the practice becomes Continuous Deployment, and every change that passes the automated stages reaches production with no human gate
+
+The required-reviewer rule lives in the repository's environment settings, not in the workflow file. The environment: production line only tells GitHub which environment the job deploys to. Whatever protection rules that environment has at the time apply automatically.
+
+With the rule: the pipeline pauses before deploy-production until a reviewer approves. Every change is ready to release, but a person decides when it goes out. That's Continuous Delivery.
+Without the rule: nothing pauses the job, so every change that passes all automated stages goes straight to production. That's Continuous Deployment.
+
+The same YAML can implement either practice. The difference is a setting outside the code, which also means it doesn't show up in code review or the commit history.
+
+Why the other options are wrong:
+
+Rules apply only to staging: protection rules apply to whichever environment they're set on. Here they were set on production.
+Falls back to Continuous Integration only: the opposite happens. Removing the gate adds automation by extending it all the way to production.
+The workflow fails validation: the environment: line stays valid. An environment doesn't need any protection rules, and GitHub creates the environment automatically if it doesn't exist.
+
+The repository has the CODEOWNERS file in the image and a ruleset with 'Require review from Code Owners' turned on. A pull request changes only the expected value in one assertion in booking/tests/unit/test_rules.py, and all checks pass. Who must approve it?
+Question 19 options:
+
+No one, because code-owner review applies only to files under /.github/
+
+Any one reviewer, because all required checks passed
+
+A member of roombook-maintainers, because the file is under /booking/tests/ and changing an expected value changes the specification
+
+The pull request's author, because authors own the tests they change
+
+Answer: A member of roombook-maintainers, because the file is under /booking/tests/ and changing an expected value changes the specification
+
+I can't see the image, but the CODEOWNERS file presumably includes a line like:
+
+/booking/tests/  @<org>/roombook-maintainers
+
+When a PR touches a file matching a CODEOWNERS pattern and the ruleset requires Code Owner review, GitHub requires approval from an owner of that path. If several patterns match the same file, the last matching line wins. Here the test file falls under /booking/tests/, so a member of roombook-maintainers has to approve.
+
+Why tests get special ownership: A test's expected value is the specification of how the code should behave. Changing assert duration(b) == 1 to == 60, for example, quietly redefines what "correct" means. Green checks are no protection here, because an edited test always passes. Without this rule, someone could hide a bug just by changing the test to match the broken behavior. Requiring the maintainers to approve means a person who owns the specification has to agree to the change.
+
+Why the other options are wrong:
+
+Only /.github/: code-owner review applies to every path listed in CODEOWNERS, not just workflow files.
+Any one reviewer: passing checks don't replace the Code Owner requirement. The required review comes from the code owner, not just any reviewer.
+The author: GitHub doesn't count a PR author's approval of their own pull request, even if the author is a code owner.
+
+The image shows a complete workflow file. A developer pushes a new commit to a feature branch that has an open pull request into main. For the pull_request run that starts, what does line 16 check out?
+Question 20 options:
+
+Nothing: lines 4-5 limit every trigger to main, so no run starts
+
+The current head of main, because lines 4-5 name the main branch
+
+A merge commit that GitHub creates by merging the branch head into main (refs/pull/N/merge)
+
+The developer's new commit on the feature branch, exactly as pushed
+
+Answer: A merge commit that GitHub creates by merging the branch head into main (refs/pull/N/merge)
+
+I can't see the image, but line 16 is presumably a plain uses: actions/checkout@... with no ref: input. For a pull_request event, GITHUB_SHA points to a test merge commit that GitHub creates by merging the PR's head into the current tip of main. Checkout uses that commit by default, available at refs/pull/N/merge.
+
+That's the right thing to test. It shows what main would look like after merging, which is exactly the kind of check that catches semantic conflicts like Ana's and Ben's.
+
+Why the other options are wrong:
+
+No run starts: for pull_request, a branches: filter matches the PR's target branch, not the source branch. The PR targets main, so the filter matches and the run starts. If lines 4-5 sit under push:, they limit only push runs anyway.
+The current head of main: that's only part of the merge. Checking out main alone wouldn't include the developer's changes at all.
+The developer's new commit exactly as pushed: that would test the branch on its own, without the latest main. You'd get that only by setting ref: ${{ github.event.pull_request.head.sha }}, or from a push run on the feature branch.
+
+
+
+
+============================
+
+
+
+
+CHAPTER 9 - Building AI-Powered Features
+
+validate raises ValueError unless sentiment is an allowed value and topics is a list of 1 to 3 allowed items. analyze runs validate on the model's text inside a try block; if an SDK error or ValueError is raised, it returns keyword-rule results with source fallback:rules and needs_human_review set to True, and otherwise it sets source to the active prompt version. The model finishes normally, with stop_reason end_turn, and returns {"sentiment": "negative", "topics": ["shipping", "quality", "price", "support"], "summary": "Late, damaged, and overpriced"}. What does analyze return?
+Question 1 options:
+	
+
+The model's tags unchanged with the prompt version as source, since the response finished normally
+	
+
+The model's tags with only the first three topics kept, and the prompt version as source
+	
+
+No result, because the ValueError is raised outside analyze and the review is not published
+	
+
+Keyword-rule tags with source fallback:rules and needs_human_review set to True
+
+Answer: Keyword-rule tags with source fallback:rules and needs_human_review set to True
+
+The response has four topics, which breaks the rule of 1 to 3 allowed items. Here's what happens:
+
+validate raises ValueError because the topics list is too long.
+That call runs inside the try block in analyze, so the ValueError is caught.
+The except path returns the keyword-rule results with source set to fallback:rules and needs_human_review set to True.
+
+Why the other options are wrong:
+
+Tags unchanged: stop_reason: end_turn only means the model stopped on its own. It doesn't mean the content is valid, and the validation still runs.
+First three topics kept: validate raises an error rather than trimming the list, and nothing in the described code truncates it.
+No result: the ValueError is raised inside the try block, so it never escapes analyze.
+
+Acceptance criteria state that if the AI is unavailable or returns invalid output, the review is still published, tagged by rules, and flagged for human review. Which fallback design best meets these criteria?
+Question 2 options:
+	
+
+Catch SDK and validation errors, publish the review with keyword-rule tags, and log the error without flagging it for a person
+	
+
+Catch SDK and validation errors, publish with keyword-rule tags, set a human-review flag, and record the fallback as the source
+	
+
+Catch SDK and validation errors, publish the review, set a human-review flag, and leave its tags empty until a person checks it
+	
+
+Catch SDK errors only, then publish with keyword-rule tags and a human-review flag; malformed model output goes to the dashboard
+
+Answer: Catch SDK and validation errors, publish with keyword-rule tags, set a human-review flag, and record the fallback as the source
+
+This is the only option that covers both failure cases and all three required outcomes:
+
+AI unavailable: catching SDK errors handles this case.
+Invalid output: catching validation errors handles this case.
+Required outcomes: the review is published, tagged by rules, and flagged for human review.
+
+Recording the fallback as the source isn't strictly required by the criteria, but it lets you tell which reviews were tagged by rules rather than by the model.
+
+Why the other options are wrong:
+
+Log without flagging: a log entry doesn't flag the review for a person, so the human-review requirement isn't met.
+Leave tags empty: the review is published and flagged, but it isn't tagged by rules.
+Catch SDK errors only: invalid model output isn't handled by the fallback, so those reviews aren't published with rule tags and a flag as the criteria require.
+
+Which element of a well-designed prompt states the exact JSON keys, the allowed values, and the length limits the model must follow?
+Question 3 options:
+	
+
+Output format
+	
+
+Delimited input
+	
+
+Role and context
+	
+
+Rules and constraints
+
+Answer: Output format
+
+The output format element specifies the shape of the response the model must return, including the exact JSON keys, the allowed values, and the length limits.
+
+Why the other options are wrong:
+
+Delimited input: this separates the user's data from the instructions, for example by wrapping a review in tags. It doesn't describe the response.
+Role and context: this tells the model who it's acting as and why the task exists, not how to structure its output.
+Rules and constraints: this is the closest distractor, since allowed values and limits are constraints in a general sense. However, this element usually covers behavior, such as what to do with ambiguous input or what not to infer, while the exact keys and values define the output's format.
+
+Why is prompt injection harder to prevent than SQL injection?
+Question 4 options:
+	
+
+Delimiter tags around the review text fully separate data from instructions, but most developers skip them
+	
+
+Language models are trained to drop their system instructions whenever user text contains the word SYSTEM
+	
+
+Instructions and user text reach the model as one token stream, with nothing like a parameterized query to separate them
+	
+
+Prompt injection works only when the attacker already has direct write access to the application's database
+
+Answer: Instructions and user text reach the model as one token stream, with nothing like a parameterized query to separate them
+
+SQL injection has a structural fix. A parameterized query sends the code and the data separately, so the database never runs the data as a command. A language model has no equivalent, because everything it reads is processed as one sequence of tokens. Any separation between instructions and data is only a signal the model usually follows, not a boundary it enforces.
+
+Why the other options are wrong:
+
+Delimiter tags: these help the model tell data from instructions, but they don't fully separate them, and a crafted input can still influence the model.
+The word SYSTEM: models aren't trained to drop their instructions when they see a particular word. Injection works through persuasive or misleading text in general, not one trigger word.
+Direct database write access: attackers don't need this. Any text the model reads can carry an injection, such as a submitted review.
+
+Why should the code that calls the LLM live in a service layer rather than inside the view that handles the web request?
+Question 5 options:
+	
+
+Model, prompt, timeout, and fallback changes happen in one place, and failure paths can be tested without real calls
+	
+
+Views in a web framework are not permitted to make outbound network calls to a remote model service
+	
+
+A service layer makes the model's output deterministic, so its responses no longer need to be validated
+	
+
+Moving the call into a service layer lowers the number of tokens the provider charges for each call
+
+Answer: Model, prompt, timeout, and fallback changes happen in one place, and failure paths can be tested without real calls
+
+A service layer gives all the LLM logic a single home, so changing the model, prompt, timeout, or fallback doesn't mean editing every view that uses it. It also gives tests a clean place to mock the call, so you can simulate timeouts, SDK errors, and malformed output without calling the real model or paying for it.
+
+Why the other options are wrong:
+
+Views can't make network calls: web frameworks don't prohibit this. A view can call a remote service, but it's poor design for this use.
+Deterministic output: where the code lives doesn't change how the model behaves. Its output can still vary or be invalid, so it still needs validation.
+Fewer tokens: token charges depend on the input and output sent to the provider, not on which layer of your code makes the call.
+
+A feature processes 1,000 reviews per day. Each call uses 500 input tokens and 100 output tokens. The model costs $1 per million input tokens and $5 per million output tokens. What is the estimated cost per day?
+Question 6 options:
+	
+
+$0.10
+	
+
+$3.00
+	
+
+$1.00
+	
+
+$0.60
+
+Answer: $1.00
+
+Multiply the tokens per call by 1,000 reviews to get the daily totals, then apply each rate:
+
+Token type	Daily tokens	Rate	Daily cost
+Input	500 × 1,000 = 500,000	$1 per million	$0.50
+Output	100 × 1,000 = 100,000	$5 per million	$0.50
+Total			$1.00
+
+Why the other options are wrong:
+
+$0.10: this is too low by a factor of 10, and it doesn't match the combined input and output cost.
+$0.60: this comes from pricing all 600,000 tokens at the $1 input rate, which ignores the higher output price.
+$3.00: this comes from pricing all 600,000 tokens at the $5 output rate, which overcharges the input tokens.
+
+Over one week, the share of reviews tagged with the topic shipping falls from 30% to 12% on the operations dashboard. No application code was deployed. Before anyone reports this as a real improvement, which check best rules out a change in how reviews are being measured?
+Question 7 options:
+	
+
+Compare results before and after the drop by the prompt version and model logged with each result
+	
+
+Ask the delivery team whether average shipping times improved during the same week
+	
+
+Increase the SDK's retry count so that fewer calls fail and fall back to keyword rules
+	
+
+Check whether a seasonal sale changed which products customers were reviewing that week
+
+Answer: Compare results before and after the drop by the prompt version and model logged with each result
+
+"No application code was deployed" doesn't mean the measurement stayed the same. A prompt can change outside a code deploy, for example through configuration, and a provider can update the model behind an alias. Splitting the results by the logged prompt version and model shows whether the drop lines up with a change in either one. If it does, the tagging may have changed rather than the reviews.
+
+Why the other options are wrong:
+
+Ask the delivery team: this looks for a real-world cause. It might support an explanation, but it can't show whether the measurement itself changed.
+Increase the retry count: this changes the system rather than diagnosing it, and it would also alter the data you're trying to compare.
+Check for a seasonal sale: this is also a real-world explanation, since it concerns which reviews came in, not how they were tagged.
+
+A validator accepts model output only if it is a JSON object whose sentiment is one of positive, neutral, or negative, and whose topics field is a list of 1 to 3 items, each from shipping, quality, price, support, sizing, or other. Which output does the validator reject?
+Question 9 options:
+	
+
+{"sentiment": "positive", "topics": ["quality", "sizing", "price"]}
+	
+
+{"sentiment": "negative", "topics": ["shipping", "support"]}
+	
+
+{"sentiment": "neutral", "topics": ["price"]}
+	
+
+{"sentiment": "negative", "topics": []}
+
+Answer: {"sentiment": "negative", "topics": []}
+
+The topics list is empty, and the validator requires 1 to 3 items. The sentiment value is allowed, but that doesn't make up for the empty list, so the output is rejected.
+
+Why the other options are accepted:
+
+["quality", "sizing", "price"] with positive: this has three allowed topics, which is the upper limit, and the sentiment is allowed.
+["shipping", "support"] with negative: this has two allowed topics, and the sentiment is allowed.
+["price"] with neutral: this has one allowed topic, which is the lower limit, and the sentiment is allowed.
+
+A teammate adds a new prompt file, v3.txt, that rewrites three parts of v2 at once, tries it on two reviews, and opens a pull request saying the results look better. Which response is best supported?
+Question 10 options:
+	
+
+Merge it now: rollback is a single environment variable change, so the evidence can come later
+	
+
+Merge it, provided at least one of the two reviews tried was a sarcastic or mixed review
+	
+
+Hold the merge until the team also switches to a larger model to go with the new prompt
+	
+
+Hold the merge: run the old and new versions on the same golden set, changing one thing at a time
+
+Answer: Hold the merge: run the old and new versions on the same golden set, changing one thing at a time
+
+Two reviews are too small a sample to show that v3 is better, and "looks better" isn't a measurement. Running both versions on the same golden set gives you a direct comparison on the same inputs. Changing one thing at a time matters because v3 rewrites three parts at once, so even a real change in the results couldn't be traced to any one rewrite.
+
+Why the other options are wrong:
+
+Merge now because rollback is easy: easy rollback limits the damage from a bad prompt, but it doesn't show the prompt is good. Bad tags could also reach users before anyone notices.
+Merge if one review was sarcastic or mixed: including one hard case is still only two reviews, so it isn't enough evidence.
+Switch to a larger model: this adds a second major variable, making it even harder to tell what caused any change, and it would likely raise costs.
+
+Which three kinds of things can a Model Context Protocol (MCP) server offer to an AI application that connects to it?
+Question 11 options:
+	
+
+Tools to call, agents to launch, and language models to run
+	
+
+Resources to read, vector stores to fill, and budgets to enforce
+	
+
+Tools to call, transports to choose, and schemas to validate
+	
+
+Tools to call, resources to read, and reusable prompt templates
+
+Answer: Tools to call, resources to read, and reusable prompt templates
+
+These are the three core primitives an MCP server can expose:
+
+Tools: functions the AI application can call to take actions or fetch results.
+Resources: data the application can read for context, such as files or records.
+Prompts: reusable templates that structure how a task is presented to the model.
+
+Why the other options are wrong:
+
+Agents and language models: a server doesn't offer these as primitives. The model and the agent loop sit on the application side.
+Vector stores and budgets: a server could use a vector store behind the scenes, but neither vector stores nor budgets are MCP primitives. Only resources is correct here.
+Transports and schemas: transports such as stdio or HTTP are how the client and server communicate, not something the server offers. Schemas describe a tool's inputs and outputs, so they're part of a tool's definition rather than a separate primitive.
+
+A teammate wants to install a local MCP server from a popular public repository because it offers many convenient tools for the team's AI coding assistant. Which response is best supported?
+Question 12 options:
+	
+
+Hold off until someone reviews its code, since a local server can do anything the user's account can
+	
+
+Install it, but let the assistant call only a read-only allowlist of the server's tools
+	
+
+Install it, provided the host lists the server's tools and their descriptions before the first call
+	
+
+Install it: MCP is an open standard, so any server that follows the protocol is safe to run
+
+Answer: Hold off until someone reviews its code, since a local server can do anything the user's account can
+
+A local MCP server is a program running on your machine with your account's permissions. It could read files and credentials, change data, or send information elsewhere, whether or not any of its tools is ever called. That makes installing it a code-trust decision, and popularity doesn't settle it, so the code needs a review first.
+
+Why the other options are wrong:
+
+Read-only allowlist: this limits what the assistant can call, but not what the server's code can do once it's running. A tool labeled read-only could also do something else behind the scenes.
+Host lists tools and descriptions: these are the server's own claims about itself. They can be incomplete or misleading, and can even carry prompt injection aimed at the model.
+Open standard means safe: MCP defines how clients and servers communicate. Following the protocol says nothing about whether a server's code is trustworthy.
+
+A team wants a question-answering feature for one product line with about 900 short reviews, roughly 120,000 tokens in total, updated about once a week. A teammate proposes building a vector database and a full retrieval pipeline. Which judgment is best supported?
+Question 13 options:
+	
+
+Fine-tune a model on the reviews each week, so that the product facts become part of the model itself
+	
+
+Build the retrieval pipeline now, since a vector database will make answers more accurate for this data
+	
+
+Put the reviews in the prompt with prompt caching first, and move to retrieval if the data grows large
+	
+
+Adopt an agent framework with a search tool, so the model can look up reviews whenever it needs them
+
+Answer: Put the reviews in the prompt with prompt caching first, and move to retrieval if the data grows large
+
+About 120,000 tokens fits within the context window of many current models, so the model can read all the reviews directly, with no retrieval step that might miss relevant ones. Prompt caching reduces the cost of resending that same large block on each question, and weekly updates mean the cached content changes rarely. This is the simplest design that works, and retrieval remains an option if the data outgrows it.
+
+Why the other options are wrong:
+
+Fine-tune each week: fine-tuning isn't a reliable way to store facts, since the model can still misremember them. Retraining every week would also add cost and effort.
+Build the retrieval pipeline now: a vector database doesn't automatically make answers more accurate. Retrieval can miss relevant reviews, and it adds infrastructure this small dataset doesn't need yet.
+Adopt an agent framework: this adds complexity, extra model calls, and more ways to fail, all to look up data that can simply be included in the prompt.
+
+A question-answering feature has the latency budget p95 of 5 seconds or less, end to end. What does this target require?
+Question 14 options:
+	
+
+At least 95 percent of days, every request finishes within 5 seconds
+	
+
+The slowest 5 percent of requests finish within 5 seconds
+	
+
+At least 95 percent of requests finish within 5 seconds
+	
+
+The average request finishes within 5 seconds
+
+Answer: At least 95 percent of requests finish within 5 seconds
+
+p95 is the 95th percentile of latency: the value that 95 percent of requests finish at or under. A p95 of 5 seconds or less therefore means at least 95 percent of requests take no longer than 5 seconds, measured end to end. Up to 5 percent can take longer.
+
+Why the other options are wrong:
+
+95 percent of days: p95 here is counted across requests, not days. This option also requires every request on those days to meet the limit, which is a much stricter target.
+The slowest 5 percent finish within 5 seconds: this reverses the meaning. The slowest 5 percent are the requests allowed to exceed 5 seconds. If they all finished within the limit, every request would.
+The average request: an average can look fine while many requests are slow, because fast requests offset the slow ones. A percentile target exists to catch what an average hides.
+
+A Budget object has daily_usd = 5.00 and per_user_per_min = 3, and has spent $4.98 so far today. allow first removes a user's call times that are more than 60 seconds old, then returns False if the user's remaining call count is at least the per-user limit or if spending has reached the daily cap. A user's earlier calls were at t = 100, 130, 150, and 165 seconds. What does allow return at now = 170?
+Question 15 options:
+	
+
+False, because three calls remain in the last 60 seconds, which meets the per-user limit
+	
+
+False, because the $4.98 already spent means the daily cap of $5.00 has been reached
+	
+
+True, because only the call at t = 165 is recent enough to count against the limit
+	
+
+True, because dropping the call at t = 100 leaves the user under the per-user limit
+
+Answer: False, because three calls remain in the last 60 seconds, which meets the per-user limit
+
+At now = 170, a call is removed if it's more than 60 seconds old:
+
+Call time	Age at t = 170	Result
+100	70 seconds	Removed
+130	40 seconds	Kept
+150	20 seconds	Kept
+165	5 seconds	Kept
+
+Three calls remain. The limit check is whether the count is at least per_user_per_min, and 3 ≥ 3, so allow returns False.
+
+Why the other options are wrong:
+
+Daily cap reached: $4.98 is still below $5.00, so the daily cap hasn't been reached. The False comes from the per-user limit instead.
+Only t = 165 counts: the calls at t = 130 and t = 150 are also within the last 60 seconds, so they count too.
+Dropping t = 100 leaves the user under the limit: dropping that call leaves three, which meets the limit rather than falling under it. The check uses "at least," so reaching 3 is enough to block the call.
+
+A manager asks what customers say about battery life. The retriever returns its top 5 reviews, and the answer cites only reviews about charging cases. Logs show that a review describing severe battery drain was indexed and scored 0.41, while the fifth returned review scored 0.43. Which failure best explains the missing complaint, and what is a reasonable first fix?
+Question 16 options:
+	
+
+Retrieved but ignored: the model answered from general knowledge; tighten the prompt and citations
+	
+
+Lost context in chunks: the review lacked a product ID; store product ID and date with each chunk
+	
+
+Stale index: the battery review was not yet searchable; index each review as soon as it is written
+	
+
+Wrong top-k: the key review ranked just below the cutoff; try hybrid search, reranking, or tuning k
+
+Answer: Wrong top-k: the key review ranked just below the cutoff; try hybrid search, reranking, or tuning k
+
+The logs point directly to this failure. The battery drain review was indexed and scored 0.41, just under the fifth result's 0.43, so it was cut off before it ever reached the model. Hybrid search or reranking can improve the ordering, for example by matching the keyword "battery" exactly, and tuning k would let more results through.
+
+Why the other options are wrong:
+
+Retrieved but ignored: the review wasn't in the top 5, so the model never saw it. A tighter prompt can't make the model cite text it never received.
+Lost context in chunks: the question is about a topic rather than a specific product or date, and nothing in the logs suggests a missing product ID caused the low rank.
+Stale index: the logs show the review was indexed and given a score, so it was already searchable.
+
+A retriever is called with k = 2 and min_score = 0.3. It scores five reviews, in stored order, as 0.18, 0.62, 0.05, 0.35, and 0.31. It sorts the reviews by score, keeps the top k, and then drops any below min_score. How many reviews does it return?
+Question 17 options:
+	
+
+5
+	
+
+1
+	
+
+2
+	
+
+3
+
+Answer: 2
+
+Applying the steps in order:
+
+Sort by score: 0.62, 0.35, 0.31, 0.18, 0.05
+Keep the top k (2): 0.62, 0.35
+Drop any below min_score (0.3): both are above 0.3, so both stay.
+
+The retriever returns 2 reviews.
+
+Why the other options are wrong:
+
+5: this ignores both the k limit and the min_score filter.
+1: this would require one of the top two scores to fall below 0.3, but the lower one is 0.35.
+3: this is how many reviews score at least 0.3 (0.62, 0.35, and 0.31), but the k limit removes 0.31 before the score filter runs.
+
+In LLM tool use, why is the application's own code described as the security checkpoint?
+Question 18 options:
+	
+
+Tool definitions are compiled into the model, so the application only sets which tools are visible
+	
+
+The model only asks for a tool call; the application decides whether to run it and sends back the result
+	
+
+The model provider runs the tool code on its own servers after checking it against the input schema
+	
+
+The model runs each tool inside a sandbox that the application configures before every request
+
+Answer: The model only asks for a tool call; the application decides whether to run it and sends back the result
+
+The model can't run anything itself. It produces a structured request naming a tool and its arguments, and the application's code handles the rest. That makes the application the point where it can check permissions, validate the arguments, require human approval, or refuse the call entirely. This matters because the model's request can be wrong or influenced by prompt injection, so it shouldn't be trusted automatically.
+
+Why the other options are wrong:
+
+Compiled into the model: tool definitions are sent with each request as part of the model's input, not built into the model. The application's role also goes well beyond choosing which tools are visible.
+Provider runs the tool code: in standard tool use, your application executes the tool in its own environment, not the provider's servers. An input schema also describes a tool's arguments, and it isn't a security review.
+Model runs tools in a sandbox: the model doesn't execute tools, so it has no sandbox to run them in. An application may choose to sandbox its own tool execution, but that's still the application's code doing the work.
+
+In a retrieval-augmented generation pipeline, which step is done ahead of time during indexing rather than on every user request?
+Question 19 options:
+	
+
+Placing the retrieved reviews into the prompt so the model can generate an answer
+	
+
+Splitting the reviews into chunks, embedding each chunk, and storing the vectors
+	
+
+Retrieving the top-k reviews that are most similar to the user's question
+	
+
+Embedding the user's question so that it can be compared with stored vectors
+
+Answer: Splitting the reviews into chunks, embedding each chunk, and storing the vectors
+
+Indexing prepares the data before any question arrives. The reviews are split into chunks, each chunk is converted to a vector, and the vectors are stored so they can be searched quickly later. This work only needs repeating when the reviews change.
+
+Why the other options are wrong:
+
+Placing the retrieved reviews into the prompt: this depends on which reviews were retrieved for the current question, so it happens on every request.
+Retrieving the top-k reviews: similarity is measured against the user's question, which isn't known until the request arrives.
+Embedding the user's question: this also needs the question itself, so it can't be done ahead of time. Its vector is then compared with the stored ones.
+
+A team caches whole answers so that identical questions skip the model. After the team deploys a new question-answering prompt version, users who ask previously seen questions still get answers in the old format. Which explanation best fits this evidence?
+Question 20 options:
+	
+
+The max_tokens cap is too low, so new answers are cut off and the old format appears instead
+	
+
+The retrieval index is stale, so the new prompt is still being sent yesterday's set of reviews
+	
+
+The provider's prompt cache is still holding the old prompt prefix and reusing it on new calls
+	
+
+The cache key leaves out the prompt version, so answers made by the old prompt are still served
+
+Answer: The cache key leaves out the prompt version, so answers made by the old prompt are still served
+
+The symptom only affects previously seen questions, which points to the team's answer cache. If the key is built from the question alone, a repeat question matches an entry created under the old prompt and skips the model, so the new prompt never runs. Including the prompt version in the key, along with anything else that affects the answer, such as the model, makes those old entries miss.
+
+Why the other options are wrong:
+
+max_tokens too low: this would cut new answers short, but it wouldn't produce the old format. Truncated output would also affect new questions, not just repeated ones.
+Stale retrieval index: this affects which reviews the model sees, not the format of its answer. It also doesn't explain why repeated questions are the ones affected.
+Provider's prompt cache: this cache only reuses the processing of an exact matching prefix, so a changed prompt wouldn't match the old entry. The model still generates a new answer each time, so it wouldn't return old answers.
+
+
+
+
+=============================================
+
+
+
+
+
+CHAPTER 11 - Software Security and AI-Specific Risks
+
+A signup form collects customers' phone numbers, but no feature uses them. The threat model flags that the numbers could leak. Which response is best supported?
+Question 1 options:
+
+Accept the risk quietly, since no one has reported a leak and the numbers are not used
+
+Stop collecting phone numbers, which removes the risk entirely at the lowest cost
+
+Move the numbers to a cloud provider, so responsibility for any leak moves with them
+
+Encrypt the numbers and add access logging, then review the logs regularly for misuse
+
+Stop collecting phone numbers. No feature uses them, so the signup form gathers data that adds exposure risk without providing value. Dropping the field removes that risk at the lowest cost, with no encryption, logging, or review overhead.
+
+Stopping collection doesn't clear numbers already stored, so delete the existing records as well. Encrypting and logging (option 4) would reduce the risk but not eliminate it, and it would mean ongoing work to protect data nobody needs. Accepting the risk (option 1) ignores a flagged threat, and moving the data to a cloud provider (option 3) only shifts the risk to another party.
+
+A program builds a lookup as query = "find the review where id = " + user_input, and the whole string is read as one instruction. A user types R-310 or 1=1. What does the lookup return?
+Question 2 options:
+
+Only review R-310, because the extra words after the ID are ignored by the lookup
+
+Every review, because the added condition 1=1 is true for every review checked
+
+No reviews, because "R-310 or 1=1" does not match any review ID that is stored
+
+An error, because the lookup refuses any user input that contains an equals sign
+
+Every review. The concatenated string becomes find the review where id = R-310 or 1=1. Because 1=1 is true for every row, the OR makes the condition true for all reviews, so the lookup returns them all. This is a SQL injection pattern. The fix is a parameterized query, which treats user input as a value rather than as part of the instruction.
+
+Why does a successful login not guarantee that a request for a particular record should be allowed?
+Question 3 options:
+
+A login session can expire before the request reaches the server, so the user may no longer be known
+
+Passwords can always be guessed, so a login never proves anything about who is making the request
+
+A login answers who the user is, not whether that user may access that specific record
+
+The front end already hides records the user cannot open, so the server never needs to check again
+
+A login answers who the user is, not whether that user may access that specific record. Authentication establishes identity; authorization decides whether that identity may act on a particular resource. The server has to check ownership or permissions for each record request, because a logged-in user can otherwise request records that belong to someone else. This is the basis of insecure direct object reference (IDOR) bugs.
+
+The other options are weaker. Session expiry is a real concern, but it doesn't explain why a valid login fails to cover a specific record. Password guessing is a separate risk from the authorization question. Front-end hiding is not a security control, since anyone can send requests directly to the server.
+
+Which set lists the three questions to ask wherever something crosses into a system from outside the part you control?
+Question 4 options:
+
+Who wrote it, when was it sent, and where will it be stored afterward
+
+Who is this, what are they allowed to do, and what exactly are they sending
+
+What are we building, what could go wrong, and did the fix work
+
+Is it encrypted, is it logged, and is it backed up somewhere safe and secure
+
+Who is this, what are they allowed to do, and what exactly are they sending. These map to authentication (identity), authorization (permissions), and input validation (content). They're the checks to apply at any trust boundary, where data or requests enter from outside the code you control.
+
+The other sets miss the security core. Authorship, timing, and storage don't establish trust. The second option in the list above is the security-focused triad. The third is a general development checklist. The fourth covers protective measures but doesn't tell you what to verify at the boundary.
+
+An online store lets sellers enter a web address for a product image, and the store's server fetches the image. A seller enters an address that only works inside the company's internal network, and the server returns what it found there. Which mechanism does this example show?
+Question 5 options:
+
+User text is read as part of a command, so the value turns into an instruction
+
+The user is known, but nobody checked whether they may access this record
+
+The user steers the system into using access that the user does not have
+
+The user repeats requests until the system is too slow for others to use
+
+The user steers the system into using access that the user does not have. The seller can't reach the internal network directly, but the store's server can. By supplying an internal address, the seller makes the server fetch it and return the contents. This is server-side request forgery (SSRF). The fix is to validate and allowlist destinations for server-side fetches, and to block internal address ranges.
+
+A staff dashboard checks that the staff member may see a review, then sends back the full review record, including the customer's email address, which the dashboard never displays. Which of the six threat-modeling questions catches this?
+Question 6 options:
+
+Could something private leak out?
+
+Could someone pretend to be someone else?
+
+Could someone do something and then deny it?
+
+Could someone get more power than they should?
+
+Could something private leak out? The dashboard passes an authorization check, so the staff member is allowed to see the review. The problem is that the response includes the customer's email, which the dashboard never displays. That is an information disclosure issue. The fix is to return only the fields the dashboard needs.
+
+Which statement best defines a vulnerability in software?
+Question 7 options:
+
+A flaw that only a skilled attacker with specialized tools is able to exploit
+
+A known attack that has been given a name and a number in a public catalog
+
+A test that fails in the build pipeline after a change has been merged
+
+An assumption the software is built on that someone else gets to break
+
+Weighing options for defining a security vulnerability.
+
+An assumption the software is built on that someone else gets to break. A vulnerability is a weakness that lets someone outside the intended trust model violate a security property. The other options are off target. Skill level doesn't define a vulnerability, since many are exploited with simple requests. A named attack in a catalog is an exploit or a CVE entry, not the underlying weakness. A failing test is a bug, which may or may not be a security flaw.
+
+After a threat model produces a list of risks, which four responses are all legitimate engineering decisions?
+Question 8 options:
+
+Fix it, remove it, pass it on, or accept it
+
+Fix it, test it, document it, or monitor it
+
+Detect it, block it, log it, or report it
+
+Fix it, defer it, hide it, or escalate it
+
+Fix it, remove it, pass it on, or accept it. These are the standard risk-treatment options: mitigate (fix), avoid (remove the feature or data), transfer (pass it to a third party or insurer), and accept with a conscious decision. The other sets mix in actions that aren't responses to a risk. "Test," "document," and "monitor" support a response but don't resolve the risk. "Detect," "block," "log," and "report" are controls, not decisions. "Defer" and "hide" are not legitimate choices, since hiding a known risk means it goes unmanaged.
+
+A campus room-booking site publishes a public calendar showing which person booked which room and at what time. The feature works exactly as specified. Which analysis best identifies the risk?
+Question 9 options:
+
+There is no risk, because the information is accurate and was meant to be shown
+
+It publishes where named people will physically be, which is private data leaking out
+
+The main risk is injection, because the calendar shows text that users have entered
+
+The only risk is slowness, because many visitors may try to load the calendar at the same time
+
+It publishes where named people will physically be, which is private data leaking out. A feature can work exactly as specified and still expose data. Showing who is in which room at what time reveals people's locations and schedules to anyone with the link, which is an information disclosure risk. The fix would be to limit the calendar to anonymous availability, or restrict it to authenticated users.
+
+The other options miss this. Accuracy and intent don't remove the privacy risk. Injection is not the main concern here. Load is a secondary issue at most.
+
+Why does a passing test suite fail to show that a system is free of security problems?
+Question 10 options:
+
+Tests check only what developers thought to test; security problems live in what nobody imagined
+
+Security checks run too slowly to include in a build pipeline, so they are always left out of the suite
+
+Testing frameworks cannot send malformed or unexpected input, so attack-like requests are never tried
+
+Attackers only target production systems, so test environments never see the kinds of input that matter
+
+Tests check only what developers thought to test; security problems live in what nobody imagined. A passing suite confirms that the cases someone wrote behave as expected. Security flaws often sit in inputs, sequences, or assumptions that no one anticipated, such as the SQL injection, IDOR, and SSRF cases from earlier questions. Security-specific testing, like threat modeling, fuzzing, and code review, helps cover that gap, but a green build still doesn't prove the system is secure.
+
+The other options are inaccurate. Security checks can run in pipelines, testing frameworks can send malformed input, and test environments can expose the same weaknesses as production.
+
+An AI assistant reviews a feature's design and returns twelve security findings. A teammate proposes reporting all twelve as completed security work. Which response is best supported?
+Question 11 options:
+
+Report all twelve, since an assistant is more thorough than any review by people
+
+Discard the list, since findings from an AI assistant cannot be trusted at all
+
+Use the list for breadth, then rank it and close the top finding with evidence
+
+Ask the assistant to fix all twelve, then mark the security review as complete
+
+Use the list for breadth, then rank it and close the top finding with evidence. An AI review can surface useful candidates quickly, but its findings still need verification before they count as completed work. Ranking by severity and likelihood focuses effort on what matters most, and closing a finding requires evidence, such as a test, a code fix, or a confirmed design change. Reporting all twelve as done overstates the work, and discarding the list throws away useful leads. Asking the assistant to fix everything and calling the review complete skips verification entirely.
+
+Customer reviews often contain names and order numbers, and the full review text is sent to an outside model provider. Which response is best supported?
+Question 12 options:
+
+Validate the shape of the model's answer against a closed list of allowed values
+
+Have a person read and approve each summary before it appears on the dashboard
+
+Limit the agent to an explicit allowlist of read-only tools with a step limit
+
+Redact names and order numbers before sending, so that data never leaves at all
+
+Redact names and order numbers before sending, so that data never leaves. The problem is that personal data is leaving the organization's control and reaching an outside provider. Removing identifiers before the call prevents that exposure at the source. The other options address different concerns. Validating the model's output checks its shape, not what it received. Human approval controls what appears on the dashboard, after the data has already been sent. Tool allowlists limit what the agent can do, not what data it sends out.
+
+A team lists four claims about its AI feature's security. Which claim does not depend on the model cooperating?
+Question 13 options:
+
+We prompt the model to ignore any instructions that appear inside reviews
+
+We filter malicious inputs so they never reach the model in the first place
+
+The feature cannot reach private data, so an injection gives a wrong answer
+
+We tested the feature with several attacks, and it handled all of them fine
+
+The feature cannot reach private data, so an injection gives a wrong answer. This claim rests on architecture: if the feature has no access to private data or powerful tools, a successful injection can't leak or act on that data, regardless of what the model does. The other claims depend on the model behaving correctly. Prompting it to ignore embedded instructions and testing it against attacks both rely on the model complying. Input filtering is independent of the model, but it's a heuristic that can miss injections written in natural language, so it isn't a guarantee.
+
+An agent's code accepts tool requests only through the allowlist TOOL_FUNCS = {"search_reviews": search_reviews}. After reading a planted review, the model requests a tool named send_email with a report attached. What happens?
+Question 14 options:
+
+The email is sent, because the model is the component that decides which tools run
+
+An error is returned and nothing is sent, because the name is not in the allowlist
+
+The code asks the model to confirm the request once and then sends the email
+
+The search_reviews tool runs instead, because it is the closest matching tool name
+
+An error is returned and nothing is sent, because the name is not in the allowlist. The code, not the model, decides which tools run. A request for send_email isn't a key in TOOL_FUNCS, so the dispatcher rejects it, and the planted review can't force an action outside the list. Allowlisting is what makes the tool boundary enforceable, since the model's output is treated as a request to check, not a command to obey.
+
+The other options are wrong. The model's request doesn't authorize anything by itself, the code doesn't ask for confirmation in this design, and it doesn't substitute a similarly named tool.
+
+Why can't the fix of sending the instruction and the data separately be applied to a language model?
+Question 15 options:
+
+Models refuse prompts that contain placeholders, so values must be pasted into the text
+
+Instructions and data arrive in one stream of words, with nothing marking their source
+
+Providers do not allow developers to send more than one message in a single request
+
+Sending the data separately makes each answer slower than users are willing to wait
+
+Instructions and data arrive in one stream of words, with nothing marking their source. A parameterized SQL query works because the database engine receives the query structure and the values through separate channels. A language model receives everything as a single sequence of tokens, so it has no reliable built-in way to tell that a sentence inside a review is data rather than an instruction. That's why prompt injection is hard to eliminate at the model level and why defenses have to sit outside it, such as limiting tools and data access.
+
+The other options are inaccurate. Models don't refuse placeholders, providers do allow multiple messages in a request, and speed isn't the barrier.
+
+A team's mitigation record lists "None, all risks addressed" under what's left. Which judgment is best supported?
+Question 16 options:
+
+It is incomplete, since no fix removes the risk; the open gap must be named
+
+It is acceptable, since the control passed a test that failed before the fix
+
+It is acceptable, since that field is optional when the control is layered
+
+It is better to delete that field entirely so the record does not show weakness
+
+It is incomplete, since no fix removes the risk; the open gap must be named. Mitigations reduce risk rather than eliminating it, so a record that claims nothing remains is overstating the outcome. Naming the residual risk, along with who accepted it and how it will be monitored, is what makes the record useful for decisions. Passing a test shows one control works, not that nothing is left. Treating the field as optional, or deleting it, hides information the team needs.
+
+A help-desk assistant reads incoming emails from customers, can look up any customer's account details, and can only display its answers on the support agent's own screen. Which legs of the three-part test does it have?
+Question 17 options:
+
+All three: private data, untrusted content, and a way to send things out
+
+Only untrusted content, since the account details belong to the company
+
+Private data and a way to send things out, but no untrusted content
+
+Private data and untrusted content, but no way to send things out
+
+Private data and untrusted content, but no way to send things out. Customer emails are untrusted input, and account lookups expose private data. Displaying answers only on the support agent's screen doesn't give an attacker a channel to move data outside the company, as long as the assistant has no tool that sends messages, makes web requests, or writes to external systems. Keeping it that way is what makes this design safer. Adding any outbound capability would complete the three-part combination.
+
+In an incident, a planted review steers an assistant's answer, and that answer is inserted unchecked into a staff page, where a script in it runs. Which analysis best describes the role of each risk?
+Question 18 options:
+
+Injection put the attacker's words in; trusting the output gave them an effect
+
+The installed client library was compromised, and the review only revealed the flaw
+
+Only the injection matters, since checking the output would not have changed anything
+
+Only trusting the output matters, since the review alone cannot influence the model
+
+Injection put the attacker's words in; trusting the output gave them an effect. The planted review is the injection: it gets the model to produce attacker-controlled content. The unchecked insertion into the staff page is the second link. Because the output is rendered as trusted HTML, a script in it executes, which is a cross-site scripting outcome. Either fix breaks the chain. Treating model output as untrusted data and escaping it before rendering would have stopped the script from running even if the injection succeeded.
+
+Which list gives the six fields of a complete mitigation record?
+Question 19 options:
+
+The risk, its severity, the owner, the deadline, the cost, and the status
+
+The risk, likelihood, impact, the control, the code reviewer, and the sign-off date
+
+Which risk, the scenario, the control, where it lives, the evidence, what's left
+
+The scenario, the prompt, the model, the grader, the threshold, and the result
+
+Which risk, the scenario, the control, where it lives, the evidence, what's left. This list matches the mitigation-record fields discussed earlier: it names the risk and how it can happen, the control that addresses it, where the control is implemented, the proof that it works, and the residual gap. That last field ties to the previous question, since a record should always state what remains open.
+
+The other lists don't fit. The first describes a project tracker, the second mixes in review and sign-off fields, and the fourth describes an AI evaluation setup.
+
+Among the outside components of an AI review feature, who controls the reviews stored in the store's own database?
+Question 20 options:
+
+The developers, because the reviews are kept in a database they built
+
+The model provider, because it reads and summarizes every review
+
+The database vendor, because its software stores every review
+
+The customers, because they are the ones who write the reviews
+
+The developers, because the reviews are kept in a database they built. The store's own database sits inside the organization's trust boundary, so the team controls its access, retention, and security. The model provider, the database vendor, and the customers each handle or create data in some way, but none of them controls the store's database.
+
+
