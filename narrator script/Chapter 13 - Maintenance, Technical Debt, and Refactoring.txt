@@ -1,0 +1,296 @@
+CSC 325 Final Review.
+Chapter 13: Maintenance, Technical Debt, and Refactoring.
+
+Each quiz question is read in full, followed by its correct answer, and then the facts from the lecture slides that back it up. Many questions in this chapter came with an image, such as a code listing, a chart, or a table. Each image is described in words before the answer.
+
+The running example is RoomBook, the campus study room booking service, and its old, untested booking rules function.
+
+Question 1.
+The function in the image is called from 14 places and cannot be tested reliably. Which single change creates a seam without changing behavior for any existing caller?
+
+The image showed a short Python file for reminders. It imports date time and time delta. It defines a function called reminder due, which takes a booking. Inside, it sets a variable called now to the current system time, by calling date time dot now. It then returns true if the booking's start time, minus now, is 30 minutes or less. Because it reads the real clock every time, a test cannot control what time it is.
+
+The answer: add an optional parameter called now, defaulting to none, and fall back to the current system time when it is left out.
+
+From the slides: a seam is a place where you can change behavior without editing that place. This definition comes from Michael Feathers. RoomBook's seam was the same idea: its check function gained an optional now parameter, and if now is none, it uses the current time. Old callers are unaffected, because they simply never pass the new parameter, while tests can pass in any time they like.
+
+Question 2.
+Select all the correct statements about the static analysis debt ratio.
+
+The correct statements are:
+First, it measures principal only.
+Second, it cannot see interest, because it ignores how often each file changes.
+Third, the grade can change without any line of code changing.
+
+From the slides: the debt ratio equals the sum of all remediation estimates, divided by the minutes per line times the lines of code. SonarQube's default is 30 minutes per line, and the origin of that number is undocumented. Change that setting and the grade moves. As the slide put it: the grade moved; the code did not.
+Use the figure for trends inside one codebase, not as a verdict.
+And remember Goodhart's law: once a number becomes a target, teams optimize the number instead of the thing it measures.
+
+Question 3.
+Which combination most directly let one server turn a small number of customer orders into millions of executions?
+
+The answer: old, unused trading code left in place, a reused activation flag, and a deployment that missed one server.
+
+This is the Knight Capital incident, from the order issued by the Securities and Exchange Commission. A feature called Power Peg had been unused for years, but was never removed. Its logic had been moved and never retested. A new feature reused Power Peg's flag, and the deployment missed 1 of the 8 servers. On that one server, the flag woke up the old code. 212 orders became over 4 million executions in about 45 minutes, for a loss of over 460 million dollars.
+The lesson from the slide: dead code and a reused flag are debt whose interest came due all at once.
+
+Question 4.
+Select all the correct statements about the characterization tests written for the legacy booking rules.
+
+The correct statements are:
+First, they record what the code does, not what it should do.
+Second, surprising behavior is pinned and raised with the product owner, rather than fixed in passing.
+Third, the single line they did not cover was the default call to the system clock.
+
+A correction: the saved quiz answer confirmed only the first two statements. The lecture confirms the third as well. There were 15 tests, all passing. Line coverage was 25 of 26 lines, and branch coverage was 25 of 26 branches. The one missed line is the default clock call itself.
+
+From the slides, the pinned quirks were: bookings may end at 11 at night, a 26 hour booking slips through, and the order in which rules are checked.
+And Feathers' legacy code change algorithm has five steps:
+One, identify change points.
+Two, find test points.
+Three, break dependencies, using seams.
+Four, write tests.
+Five, make changes and refactor.
+
+Question 5.
+In the same AI cleanup, the original treated every status except cancelled as active. Which line lets a pending reservation stop blocking the room?
+
+This question uses the same image as question 17, an AI cleanup of a function called allowed. The full listing is described in question 17. The relevant line is line 9. It builds a list called live, containing only the reservations whose status equals confirmed.
+
+The answer: line 9.
+The original code counted every reservation that was not cancelled. The cleanup only counts confirmed ones. So a pending reservation is now ignored, and someone else can book the same room.
+Note that this question appeared twice in the saved quiz. The first copy said it could not see the code. Line 9 is correct.
+
+From the slides: not cancelled became confirmed, assuming those are the only two statuses. But the real database also holds pending. A test built from real data failed, returning OK where error 5, a double booking, was expected.
+
+Question 6.
+From the image, what percentage of submitted code changes involved the model, meaning generated by it, with or without later human edits?
+
+The image was a bar chart of submitted code changes in Google's migration, with three bars. 214 changes were generated by the model only. 229 changes were generated by the model and then edited by a human. 152 changes were written by humans only. The total is 595.
+
+The answer: 74.45 percent.
+214 plus 229 is 443 changes that involved the model. 443 divided by 595 is about 74.45 percent.
+
+From the slides, this was Google's migration of identifiers from 32 bit to 64 bit. The scale was 39 migrations, by 3 developers, over 12 months, and 69.46 percent of individual edits were generated by the model. The 50 percent time saving is the developers' own estimate, with no controlled comparison. An earlier manual migration of a single identifier had taken about two years.
+Every model change passed a validation ladder of six steps:
+One, the model answered.
+Two, the change is not whitespace only.
+Three, it parses, and it actually differs.
+Four, a second model call judges whether the change is necessary.
+Five, it builds.
+Six, the existing tests pass.
+Then the code owners approve it.
+
+Question 7.
+The image shows a running system during a modernization. Which strategy and stage does it show?
+
+The image was a diagram. Users send all their requests to a routing layer. The routing layer sends booking checks to a new booking rules service, and sends everything else to the old RoomBook application. Both systems are running side by side.
+
+The answer: the strangler fig pattern, during the stage where the new system is growing.
+
+From the slides, the strangler fig has three phases. Intercept: a routing layer is added, and all traffic still goes to the legacy system. Grow: some features, like booking checks, are routed to the new service. Retire: the legacy system is removed.
+Three related strategies. Branch by abstraction puts an interface in front of the old code, inside the codebase, instead of at the network. Parallel change has three steps: expand, migrate, and contract. And a big bang rewrite throws away the knowledge buried in the old code, and delivers nothing until the very end.
+
+Question 8.
+The table shows measurements before and after a refactoring. Which interpretation is best supported?
+
+The image was a table comparing the legacy code with the refactored code.
+Cyclomatic complexity of the check function: 20 before, 11 after.
+Total complexity across all functions: 20 before, 28 after.
+Number of functions: 1 before, 9 after.
+Tests passing: 15 of 15 before, and 15 of 15 after.
+
+The answer: essential complexity was moved into named functions. The main function got simpler, while behavior stayed the same.
+The total went up a little because the logic was spread across nine smaller, named functions, but no rules were removed.
+
+From the slides, the full comparison was: the maintainability index rose from 47.9 to 59.5, source lines grew from 25 to 43, and tests went from 0 to 15. Six business rules are essential complexity; the check function now reads like the policy. The legacy and final versions gave identical results on all 6,048 generated test cases.
+
+Question 9.
+From the deductions shown in the image, approximately what share of the total deduction comes from the complexity term?
+
+The image showed the three deductions that make up the maintainability index. The size term, based on lines of code, deducts 52.1. The volume term deducts 32.3. The complexity term deducts 4.6.
+
+The answer: about 5.2 percent.
+The total deduction is 52.1 plus 32.3 plus 4.6, which is 89.0. 4.6 divided by 89.0 is about 5.2 percent.
+
+Question 10.
+Select all the statements consistent with Lehman's laws of continuing change and increasing complexity.
+
+The correct statements are:
+First, a system used in the real world must keep being adapted, or it becomes progressively less satisfactory.
+Second, as a system evolves, its complexity grows unless work is done to maintain or reduce it.
+Third, reducing complexity therefore has to be deliberate, budgeted work.
+
+From the slides: decay is the default, not an accident.
+
+Question 11.
+The chart compares two plans for features that take 3 days each in clean code and 7 days each with the cruft. Cleaning up first costs 9 days. From which feature onward is the clean up plan cheaper in total?
+
+The image was a line chart of cumulative days against the number of features, for two plans.
+Keeping the cruft: 7 days after one feature, then 14, 21, 28, and 35.
+Cleaning up first: 12 days after one feature, then 15, 18, 21, and 24.
+The lines cross between the second and third features.
+
+The answer: from the third feature.
+After two features, keeping the cruft costs 14 days and cleaning up costs 15, so cruft is still cheaper. After three features, keeping the cruft costs 21 days, and cleaning up costs only 18.
+
+From the slides: principal is the effort to remove the shortcut. Interest is the extra effort that every later change pays. Interest is paid only when the code is changed. In Fowler's own example, with 4, 6, and 5 days, the clean up also pays off at the third feature, 17 days against 18.
+
+Question 12.
+In Feathers' legacy code change algorithm, which step comes immediately before writing tests?
+
+The answer: break dependencies.
+The full order is: identify change points, find test points, break dependencies, write tests, and then make changes and refactor.
+
+Question 13.
+Using the definition of technical debt taught, meaning shortcuts whose cost falls on internal qualities, select all the items that are technical debt in RoomBook.
+
+The correct items are:
+First, booking limits written as unexplained numbers scattered through one function. That is code debt.
+Second, no automated tests on the booking rules. That is test debt.
+Third, a framework version pinned past its end of support. That is build or dependency debt.
+
+From the slides: technical debt is not a defect that users can see, and it is not a feature that has not been built yet.
+Know Fowler's technical debt quadrant. It crosses deliberate versus inadvertent with reckless versus prudent.
+Deliberate and reckless: we don't have time for tests or design.
+Deliberate and prudent: ship now, record the shortcut, and repay it next release.
+Inadvertent and reckless: what's a seam?
+Inadvertent and prudent: now we know how we should have built it.
+
+Question 14.
+The plot shows six files of one service. Using the hotspot idea, which says interest is paid where complex code keeps changing, which file should be repaid first?
+
+The image was a scatter plot of commits against complexity for six files.
+File A: about 40 commits, complexity 210. Very complex, but rarely changed.
+File B: about 420 commits, complexity 30. Changed constantly, but simple.
+File C: about 260 commits, complexity 150.
+File D: about 300 commits, complexity 90.
+File E: about 90 commits, complexity 120.
+File F: about 150 commits, complexity 60.
+
+The answer: file C. Commits times complexity is 260 times 150, which is 39,000, the highest product of the six. File D comes next at about 27,000.
+
+From the slides: in the requests library, version 2.32.3, the hotspot is the file models dot py, with 816 commits, a total complexity of 214, a worst function of 21, and a hotspot score of 1.00, against 0.30 for the next file. The top three files hold 59.2 percent of commits, but also 50.5 percent of the code. So it is the product of churn and complexity that matters, not either one alone.
+Churn is measured by counting the commits in the git log for the file. Complexity is measured with the radon tool.
+
+Question 15.
+A legacy function scores a cyclomatic complexity of 20, above the limit of 10, yet its maintainability index of 47.9 is ranked A by radon. What best explains the disagreement?
+
+The answer: the index is dominated by its size and volume terms. Complexity carries only a small share of its deductions.
+
+From the slides, the maintainability index formula, read in words: start with 171. Subtract 5.2 times the natural log of the volume. Subtract 0.23 times the cyclomatic complexity. Subtract 16.2 times the natural log of the lines of code. Add a comment term. Then scale the result by 100 divided by 171.
+Radon calls anything above 19 fine, which is grade A. Complexity is only 5.2 percent of the deductions. To fall from A to B on complexity alone would need a cyclomatic complexity of about 235.
+The complexity limit of 10 comes from NIST special publication 500 235.
+
+Question 16.
+A 3,200 line component has 40 hours of remediation estimates. Using the grid in the image, what grade does it get with the default of 30 minutes per line, and what grade if the per line cost is set to 10 minutes?
+
+The image was a grading grid for the debt ratio. Grade A is 5 percent or less. Grade B is 6 to 10 percent. Grade C is 11 to 20 percent. Grade D is 21 to 50 percent. Grade E is above 50 percent.
+
+The answer: A, and then B.
+At 30 minutes per line: 3,200 lines times 30 minutes is 96,000 minutes, which is 1,600 hours. 40 divided by 1,600 is 2.5 percent, so grade A.
+At 10 minutes per line: 3,200 times 10 is 32,000 minutes, about 533 hours. 40 divided by 533 is about 7.5 percent, so grade B.
+Same code, different grade. Only the setting changed.
+
+Question 17.
+The image shows an AI cleanup of a function whose original computed duration by taking the seconds field of finish minus begin, and dividing by 3,600. Which line changes the result for bookings that span more than one day?
+
+The image showed a proposed AI cleanup, titled: behavior must not change. It is a 13 line function called allowed, which takes a person, a room, a begin time, a finish time, the existing reservations, and the current time. Line by line:
+Line 2 sets a cap of 4 hours if the person is a grad student, and 2 hours otherwise.
+Lines 3 and 4: if the booking begins before now, return error 1.
+Lines 5 and 6: if finish minus begin is greater than a time delta of cap hours, return error 2.
+Lines 7 and 8: if the booking begins before 7 in the morning, or finishes after hour 22, return error 3.
+Line 9 builds the live list, keeping only reservations whose status is confirmed.
+Lines 10 through 12: if any live reservation is for the same room and overlaps the requested time, return error 5.
+Line 13 returns OK.
+
+The answer: line 5.
+It compares the full duration with the cap. The original used only the seconds field, which ignores whole days.
+
+From the slides: the seconds field ignores whole days, so a 26 hour booking reads as only 2 hours. Comparing full durations is a hidden fix, which is a behavior change inside a refactoring.
+The lecture showed three runs.
+One: the original test suite gave 14 passes and 1 failure, and the hidden fix was caught.
+Two: after the AI also edited the tests, the suite gave 15 passes with 100 percent coverage.
+Three: a test derived from real data gave 1 failure, the pending status problem from question 5.
+The lessons: green tests and 100 percent coverage show the tests ran, not that behavior was preserved. And a test edited in the same change as the code is no longer evidence.
+
+Question 18.
+The image lists four RoomBook change requests. Which pairing is correct under the five category classification of maintenance?
+
+The image listed four change requests.
+P: fix a bug that allows double bookings.
+Q: switch sign in to the university's new identity provider.
+R: restructure the search code to make it easier to maintain.
+S: add waitlists for full rooms.
+
+The answer: Q is adaptive, and R is perfective.
+
+From the slides, the five maintenance categories, from the ISO IEC IEEE standard 14764, as presented in SWEBOK version 4:
+Corrective: fixing a fault found in use. Example: P, fix a double booking.
+Adaptive: the environment changed. Example: Q, a new sign in provider.
+Perfective: improving performance or maintainability. Example: R, restructure the search code.
+Preventive: fixing a hidden fault before it fails. Example: a time zone bug found in code review.
+Additive: adding capability. Example: S, waitlists.
+
+Question 19.
+What is the mutation score for the results in the image?
+
+The image showed the output of the mutation testing tool mutmut. 102 mutants were killed, and 18 survived.
+
+The answer: 85 percent.
+The mutation score is killed divided by killed plus survived. 102 divided by 120 is 0.85.
+
+From the slides: RoomBook's suite first killed 80 of 88 mutants, which is 90.9 percent. After adding 7 boundary tests and the real data test, it killed all 88.
+The limit: no mutant pointed to the missing pending status. Mutation testing finds weak assertions at existing boundaries, not input classes that nobody thought of.
+
+Question 20.
+Counting decisions the way radon does, where each if, each loop, and each boolean and or or adds one, plus one for the function itself, what is the cyclomatic complexity of the function in the image?
+
+The image showed a 7 line function called can extend, which takes a booking, a user, a number of minutes, and a list of holds.
+Line 2: if the booking's status is cancelled, or minutes is zero or less, return false.
+Line 4: a for loop over each hold.
+Line 5: if the hold's room matches the booking's room, and the hold starts before the booking ends, return false.
+Line 7: return true if the user is a grad student, or minutes is 30 or less.
+
+The answer: 7.
+Start at 1 for the function.
+Line 2 has an if and an or, which adds 2, bringing it to 3.
+Line 4 has a for loop, which adds 1, bringing it to 4.
+Line 5 has an if and an and, which adds 2, bringing it to 6.
+Line 7 has an or, which adds 1, bringing it to 7.
+
+That completes the quiz. Now, the remaining lecture material that you should also know.
+
+AI refactoring. AI is good at the how, but weak at the where. In one study, ChatGPT matched or beat experts in 63.6 percent of 176 cases, but found only 28 of 180 refactoring opportunities on its own. Naming the type of refactoring raised its success from 15.6 percent to 86.7 percent, according to Liu and others. A tool called EM Assist recovered 53.4 percent of opportunities, against 39.4 percent.
+
+The six failure modes of AI refactoring:
+One, silent behavior change: 13 of 176 cases for ChatGPT, and 9 of 137 for Gemini.
+Two, hallucination: 76.3 percent of Extract Method suggestions were hallucinated.
+Three, edits beyond what was requested.
+Four, non determinism, meaning different answers each run.
+Five, changing the test to fit the code.
+Six, debt amplification. GitClear found that the share of moved code fell from 24.8 percent to 9.5 percent, meaning more copying and less reuse.
+The mitigation: re apply the suggested refactoring with a tested refactoring engine. This re applied 94.3 percent of suggestions and avoided every buggy one.
+The pattern: the model proposes, tools verify, and a human decides.
+
+Refactoring basics. Wear two hats: never change behavior while refactoring, and commit refactoring and behavior changes separately.
+Code smells and their refactorings:
+A mysterious name calls for Rename.
+Magic literals call for Replace Magic Literal.
+Duplicated code or a long function calls for Extract Function.
+A flag argument calls for Remove Flag Argument.
+A hand written loop calls for Replace Loop with Pipeline.
+
+The safe refactoring protocol has six steps:
+One, pin behavior with tests.
+Two, test the tests, using coverage and mutation testing.
+Three, take small steps.
+Four, separate the hats, and reject AI changes that edit code and tests together.
+Five, review the diff.
+Six, gate the change in continuous integration.
+
+Red flags in a refactoring diff: a changed comparison, a narrowed condition, reordered guards, or an edited test expectation.
+
+Program comprehension takes about 58 percent of developer time, measured across 78 developers and 3,148 hours. And Feathers' definition: legacy code is code without tests.
+
+That is the end of Chapter 13. The big ideas: decay is the default, so maintenance must be budgeted. Technical debt has principal and interest, and interest is paid only where code changes, so repay hotspots first, where churn times complexity is highest. Static analysis grades measure principal only, and depend on settings. Before changing legacy code, add a seam and pin its behavior with characterization tests. Never change behavior while refactoring. Green tests and full coverage do not prove behavior was preserved, especially if the tests were edited in the same change. And with AI, the model proposes, tools verify, and a human decides.

@@ -1,0 +1,144 @@
+CSC 325 Final Review.
+Chapter 10: Testing AI-Powered Systems.
+
+Each quiz question is read in full, followed by its correct answer, and then the facts from the lecture slides that back it up. The running example is still the Brightline Electronics review service, which uses a language model to tag and summarize customer reviews.
+
+Question 1.
+A test asserts that the summary generated for one review equals one exact sentence. The test fails on most runs, even though a reviewer judges every generated summary acceptable. What best explains this?
+
+The answer: the test assumes there is exactly one acceptable output, but many different wordings are correct.
+
+From the slides: move the oracle. Use exact tests for the deterministic shell, which is the ordinary code around the model. For the model's output, use properties, agreement, and metamorphic relations instead.
+There are four strategies: test the deterministic shell, assert properties of the output, measure agreement across runs, and use metamorphic relations.
+
+Question 2.
+A developer sets temperature to 0 so that the model always picks its most likely next token, yet repeated identical requests still return different answers. Which explanation fits?
+
+The answer: servers batch requests differently under load, which can change the arithmetic, and therefore which token is most likely.
+
+From the slides: across 829 problems from 3 benchmarks, a temperature of 0 reduced the variation, but did not remove it.
+
+Question 3.
+On 500 reviews, 25 of which are negative, Model A scores 0.95 accuracy and Model B scores 0.91 accuracy. Model A's recall on the negative class is 0.00 and Model B's is 0.80. Which explanation best accounts for Model A's higher accuracy?
+
+The answer: Model A labels every single review as not negative. That is right 95 percent of the time, simply because complaints are rare.
+475 of the 500 reviews are not negative, and 475 divided by 500 is 0.95. Model A never finds a single complaint, which is why its recall is zero. Accuracy hides this on imbalanced data.
+
+Question 4.
+Prompt version 2 was run five times on the same 20 review labeled set, with F1 scores from 0.70 to 0.86 and a mean of 0.78. Prompt version 3 was run once on that set and scored 0.84. A teammate says version 3 is better. Which judgment is best supported?
+
+The answer: not yet supported. Run version 3 several times, and adopt it only if its gain is bigger than version 2's run to run spread.
+A single score of 0.84 sits inside version 2's own normal range of 0.70 to 0.86, so it could be luck.
+
+Question 5.
+A test is meant to check that the service falls back to keyword rules and flags the review for a person when the model returns prose instead of JSON. The test calls the real model with an ordinary review, and it passes on some pipeline runs and fails on others. What is the most likely cause?
+
+The answer: the test relies on the real model to produce bad output. It should instead pass in a fake model that always returns prose.
+
+From the slides: don't retry until green. Write the tolerance into the test instead, for example: at least 4 of 5 runs agree. The fallback logic belongs to the deterministic shell, so test it with a stub.
+
+Question 6.
+A model has precision 0.60 and recall 0.90 on the negative class. Using the formula F1 equals 2 times precision times recall, divided by precision plus recall, what is its F1 score?
+
+The answer: 0.72.
+2 times 0.60 times 0.90 is 1.08. Precision plus recall is 0.60 plus 0.90, which is 1.50. 1.08 divided by 1.50 is 0.72.
+
+Question 7.
+In metamorphic testing of an LLM feature, what is a metamorphic relation?
+
+The answer: a required relationship between the outputs for two related inputs.
+For example, rewording a review without changing its meaning should keep the same sentiment label.
+Do not confuse it with mutation testing. Mutation testing changes the code, to test the tests. Metamorphic testing changes the input, to test the model. This comes from the ISTQB certified tester AI syllabus, section 6.1.5.
+
+Question 8.
+Using the counts from a confusion matrix, which formula gives precision for the class the model is trying to detect?
+
+The answer: true positives, divided by true positives plus false positives.
+Precision asks: of everything the model flagged, how much was really positive?
+Recall is true positives divided by true positives plus false negatives. It asks: of everything really positive, how much did the model find?
+Accuracy is true positives plus true negatives, divided by all cases.
+
+Question 9.
+A team is writing a quality target for a feature that flags reviews mentioning shipping problems. Which target is best supported as a requirement?
+
+The answer: on a 40 review labeled set, run 5 times, shipping recall of at least 0.85 in every run, and precision of at least 0.70.
+A good target names the data set, the number of runs, the metric, and a threshold that must hold in every run.
+
+Question 10.
+A three class sentiment model reports a micro averaged F1 of 0.88 and a macro averaged F1 of 0.64 on the same labeled set. Positive reviews make up most of the set. What does the gap most likely show?
+
+The answer: the model does well on the common positive class, but poorly on at least one less common class.
+
+From the slides: in a macro average, every class counts equally, so a rare class is not drowned out. In a micro average, every review counts equally, so the most common class dominates. A big gap between them means a rare class is doing badly.
+
+Question 11.
+When an LLM is used as a judge to grade another model's summaries, why is it recommended that the judge be a different model from the one being tested?
+
+The answer: a judge from the same model family tends to favor that family's answers, and shares its blind spots.
+
+From the slides: this is called self enhancement bias. A judge prefers answers from its own model family, so judge with a different model. Strong LLM judges reach over 80 percent agreement with human preferences, about the same as humans agree with each other, according to Zheng and others in 2023.
+
+Question 12.
+Evals are often described in three levels of increasing cost. Which level shows two versions of a feature to real users and compares the outcomes?
+
+The answer: A B testing.
+
+From the slides, the three levels, from Husain in 2024:
+Level 1 is assertions. Code checks the schema, the allowed values, grounding, and unsupported claims. It runs on every change, and it is cheap.
+Level 2 is human and model review. People, or an LLM judge, score what code cannot check. It runs when the prompt or model changes, or weekly, and it costs a medium amount.
+Level 3 is A B testing. Two versions are shown to real users. It needs a mature product with real traffic, and it is expensive.
+Remember the definition: an eval is a data set, plus a task, plus a grader, plus a threshold.
+
+Question 13.
+A change makes some summaries invent claims. A harness runs the golden set five times. Sentiment accuracy stays at 1.00 in every run, and the hallucination rate has a mean of 0.15 with a range of 0.00 to 0.50. A teammate who checked one run saw no problem. Which explanation best accounts for that?
+
+The answer: accuracy does not measure invented claims, and the one run the teammate checked may have been a run that scored 0.00.
+
+From the slides: the harness reports the mean, the minimum, and the maximum for each metric. In the lecture's report, the hallucination rate was 0.00 in every run at baseline, and after the change it averaged 0.15, ranging from 0.00 to 0.50, which is above tolerance.
+
+Question 14.
+The rule of thumb for graders is to use code wherever a rule exists, a model judge for the rest, and people to check the judge. Why does code come first?
+
+The answer: code graders are fast, cheap, and give the same verdict every time, but only for what a rule can express.
+
+Question 15.
+A team needs two checks on a summary feature. First, the sentiment is one of positive, neutral, or negative. Second, the summary does not exaggerate or paraphrase claims the review does not support. Which plan is best supported?
+
+The answer: a code check for the first, and a model judge for the second, whose verdicts are first compared with human labels.
+
+From the slides: a keyword list only knows the features on the list, and misses paraphrases, such as charge lasts instead of battery.
+
+Question 16.
+Five runs of a known good version show mean accuracy moving by about 0.04 from run to run. A team is choosing the tolerance for its drift check on mean accuracy. Which choice is best supported?
+
+The answer: 0.05. It is slightly larger than the normal spread, so real drops are caught without constant false alarms.
+
+Question 17.
+A pipeline runs the evals on pull requests that touch prompts, eval files, or the AI service code, and again on a weekly schedule. A teammate proposes removing the weekly run to save cost, arguing that if no files changed the results cannot change. Which response is best supported?
+
+The answer: keep the weekly run, because the model behind a name, and the real inputs, can change with no commit at all.
+
+From the slides: the second trigger is a weekly schedule, every Monday at 6 in the morning, UTC. And the summary rule: pin versions, log versions, keep a known good report, and compare with a tolerance.
+
+Question 18.
+Humans label 20 summaries and flag 4 as containing unsupported claims. An LLM judge flags 2 summaries, and both are among the 4 the humans flagged. The judge agrees with the humans on 18 of 20 summaries. Which conclusion best fits these results?
+
+The answer: the judge misses half of the real hallucinations. Its agreement is high only because most summaries are fine.
+The judge's recall is 2 out of 4, which is 0.50. Its precision is 2 out of 2, which is 1.0. So everything it flags is real, but it only catches half.
+
+Question 19.
+A drift check uses a tolerance of 0.05. It reports a problem if mean accuracy falls below the baseline minus the tolerance, or if the mean hallucination rate rises above the baseline plus the tolerance. The baseline is accuracy 0.90 and hallucination rate 0.04. The new run is accuracy 0.86 and hallucination rate 0.10. What does the check report?
+
+The answer: only that the hallucination rate rose beyond tolerance.
+The accuracy floor is 0.90 minus 0.05, which is 0.85. The new accuracy, 0.86, is above it, so accuracy passes.
+The hallucination ceiling is 0.04 plus 0.05, which is 0.09. The new rate, 0.10, is above it, so it fails.
+
+From the slides: a compare function takes the report, the baseline, and a tolerance of 0.05. The simulated drift printed one message: hallucination rate rose beyond tolerance.
+
+Question 20.
+A grounding check passes an answer only if it has at least one citation, every cited ID was retrieved, and each citation's quote appears in that review, ignoring case. The retriever returned review R 201, which says: Charging case cracked after a week. And review R 204, which says: Sound is clear but the bass is weak. Which answer passes?
+
+The answer: the one citing R 201 with the quote case cracked, written with capital letters, and R 204 with the quote bass is weak.
+Case cracked appears in R 201 once capitalization is ignored, and bass is weak appears in R 204 exactly. Both IDs were retrieved, so the answer passes.
+
+That is the end of Chapter 10. The big ideas: model output has many acceptable answers, so test the ordinary code exactly, and test model output with properties, agreement across runs, and metamorphic relations. Temperature 0 does not guarantee identical output. Accuracy misleads on imbalanced data, so use precision, recall, F1, and macro averages. Run evals several times and compare against the normal spread. Use code graders first, model judges second, checked against human labels. And run evals on a schedule, because models change without any commit.

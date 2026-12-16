@@ -1,0 +1,351 @@
+CSC 325 Final Review.
+Chapter 8: Continuous Integration, Continuous Delivery, DevSecOps, and Branch Protection.
+
+This is one of the two most important chapters for the final. Each quiz question is read in full, followed by its correct answer, and then the facts from the lecture slides that back it up.
+
+The running example is RoomBook, a campus study room booking service. It is built with Django, Django REST Framework, and a MongoDB database. Its pipeline runs on GitHub Actions.
+
+First, a picture of the pipeline, because many questions depend on it.
+
+The pipeline has seven jobs.
+Lint checks code style. It does not depend on any other job.
+Unit tests run as a matrix, which means the same job runs twice, once on Python 3.12 and once on Python 3.13. These two copies also depend on nothing.
+Integration tests run only after lint and both unit jobs pass. They test against a real MongoDB database.
+The package job runs after integration, but only on the main branch. It builds the release once and uploads it as an artifact named after the commit.
+Deploy to staging runs after package.
+Deploy to production runs after staging, and it downloads the very same artifact that staging used.
+
+Three rules explain how these jobs behave.
+Rule one, parallel by default. Lint and both unit jobs start at the same moment. The slowest one sets the time for the stage, not the sum of all three.
+Rule two, stop the line. If any job fails, every job that depends on it is skipped.
+Rule three, one run per branch at a time. On a pull request, a newer commit cancels the older run. On main, runs wait in a queue instead, so a deployment is never cut off halfway.
+
+Now the quiz. Note that question 1 of this quiz was not saved, so we start at question 2.
+
+Question 2.
+The package job has a condition that it runs only if the branch reference equals refs, heads, main. The workflow also uses a concurrency setting where cancel in progress is true only when the event is a pull request. Select all that apply.
+
+The correct statements are:
+First, on a pull request, package, deploy staging, and deploy production are all skipped.
+Second, lint, unit on Python 3.12, and unit on Python 3.13 all start at the same time.
+Third, if unit on Python 3.13 fails, then integration, package, and both deploy jobs are skipped.
+
+Why. On a pull request, the branch reference is refs, pull, a number, merge. That is not main, so the package condition is false and package is skipped. Both deploy jobs depend on package, so they are skipped too. The slides say: jobs marked as main only run on a push to main, and on a pull request they are skipped.
+Lint and the unit jobs have no dependencies, so they run in parallel. Each matrix entry is its own job.
+A matrix fails fast by default, which means one failure cancels the other copies. And any job that depends on a failed job is skipped.
+
+Two statements were false, and you should know why.
+On main, a newer push does not cancel a run that is halfway through deploying to staging. On a push, the event is push, not pull request, so cancel in progress is false, and runs wait in a queue.
+And deploy production does not rebuild the package from source. The principle is build once, promote the same package. Production gets exactly what staging tested.
+
+Question 3.
+Each branch's tests pass on its own. Ana's branch merges first, then Ben's, and Git reports no conflict. What happens when the full test suite runs on the merged main?
+
+The answer: the test named test one hour is fine fails, because the duration function now returns 60 for one hour, and 60 is greater than the maximum hours limit.
+
+Here is the story from the lecture. Ana changed the duration function so it returns minutes instead of hours. Ben, working separately, added a rule that refuses any booking longer than a maximum of 2 hours, and his rule calls the duration function. Ben wrote two tests: three hours is refused, and one hour is fine.
+After both branches merge, a one hour booking now has a duration of 60. Sixty is greater than 2, so the booking is wrongly refused, and exactly one test fails. The three hour test still passes, because 180 is also greater than 2, but it passes for the wrong reason.
+Git reported no conflict because Ana and Ben edited different lines. Git only checks whether the same lines changed. It has no idea that Ben's code depends on what Ana's function returns. This is called a semantic conflict, as opposed to a textual conflict.
+
+Question 4.
+A private repository on GitHub Free uses standard Linux 2 core runners. On every pull request push, the workflow runs lint for 1 minute, a unit job with a two version matrix at 3 minutes per version, and integration for 5 minutes. Package and deploy jobs are skipped. Three developers each push 4 times a day for 20 working days. Using the monthly quota and per minute price from the lecture, what do the minutes over the quota cost?
+
+The answer: 5 dollars and 28 cents.
+
+Here is the arithmetic, step by step.
+Minutes per push: lint is 1, unit is 3 minutes times 2 versions, which is 6, and integration is 5. That totals 12 minutes. Every job is billed separately, so running jobs in parallel does not reduce the bill.
+Pushes per month: 3 developers, times 4 pushes, times 20 days, equals 240 pushes.
+Monthly minutes: 240 times 12 equals 2,880 minutes.
+A private repository on GitHub Free includes 2,000 minutes a month. So the overage is 2,880 minus 2,000, which is 880 minutes.
+At six tenths of a cent per minute, 880 minutes costs 5 dollars and 28 cents.
+
+From the slides, memorize the billing facts.
+Public repositories are free.
+Private repositories on GitHub Free include 2,000 minutes per month.
+Private repositories on GitHub Pro or Team include 3,000 minutes per month.
+Beyond the quota, a Linux 2 core runner costs six tenths of a cent per minute.
+A single job may run for at most 6 hours, and a matrix can create at most 256 jobs per run.
+Minutes are charged to the repository owner, not to the person who pushed.
+And a matrix gives you twice the confidence for twice the minutes.
+
+Question 5.
+Which statements about rulesets and required status checks are true? Select all that apply.
+
+The correct statements are:
+First, if a path filter skips the whole workflow, its required check stays pending, and the pull request cannot merge.
+Second, unless an expected source such as GitHub Actions is set, anyone with write access can post a status with the required name.
+Third, required checks are chosen by name, from checks that succeeded in the last seven days.
+
+The lecture calls these the four traps of required status checks.
+Trap one. A skipped workflow blocks forever. If path or branch filters skip the whole workflow, the required check never reports, so it stays pending.
+Trap two. A skipped job may let failures through. If job B depends on job A, and A fails, then B is skipped, and a skipped job counts as passing.
+Trap three. Names must match, and the check must have run recently. You choose required checks by name from those that succeeded in the last seven days. A matrix creates one check per combination.
+Trap four. Anyone with write access can set a status. Unless you choose an expected source, GitHub Actions, a script can post a green status using that name.
+
+The false statements, corrected:
+When several rulesets target one branch, the most restrictive version of each rule wins, not the least restrictive.
+On GitHub Free, rulesets are enforced only in public repositories. Private repositories need a Pro, Team, or Enterprise plan. On the free plan, the rules for a private repository are only team agreements.
+And a merge queue needs the workflow to listen for the merge group event as well as the pull request event. Otherwise, the queue waits for checks that never run.
+
+Question 6.
+About the integration job in the image, which uses Django with the Django MongoDB backend, choose the true statements. Select all that apply.
+
+The image showed the integration job. In words: it depends on lint and unit, and runs on Ubuntu 24.04. It starts a service container from the image mongo 8.0, mapped to port 27017. It has a health check that runs a MongoDB ping command, retrying every 5 seconds, up to 10 times. It sets an environment variable with the database address, local host on port 27017. Then it checks out the code, sets up Python 3.12, installs the requirements, and runs the Django integration tests.
+
+The correct statements are:
+First, the mongo 8.0 service container is created for this job and destroyed when the job ends.
+Second, the health check options make the steps wait until MongoDB answers a ping, which avoids a connection refused race.
+Third, service containers like this one require a Linux runner.
+
+The two false statements are about transactions. From the slides: in this MongoDB backend, Django's atomic transaction is a no-op. So Django's test case class isolates tests by flushing the database after each test, not by rolling back a transaction. That is slower, but correct on a standalone server. And a replica set is needed only for the backend's own transaction feature, not for the test runner.
+
+Question 7.
+Which design rules and findings about AI tools in continuous integration and delivery match the lecture? Select all that apply.
+
+The correct statements are:
+First, an AI step should post advisory comments rather than be a required gate, because its verdicts can vary between runs.
+Second, on untrusted triggers, an AI step should get a read only token, no secrets, and no shell access.
+Third, in the study by Pearce and others, published at IEEE Security and Privacy in 2022, about 40 percent of 1,689 programs generated for 89 security relevant scenarios contained the targeted vulnerability.
+
+The lecture gives three design rules for an AI step, each with a reason.
+Rule one, advisory comments, not a required gate. The reason: its verdicts vary between runs.
+Rule two, a read only token, no secrets, and no shell on untrusted triggers. The reason: text it reads can contain instructions.
+Rule three, its changes go through a pull request and a code owner. The reason: green can be manufactured.
+
+Two more findings. A 2025 evaluation of an AI pull request reviewer found that it rarely flagged known vulnerabilities, commented mostly on style, and gave different results when asked to review again. And in late 2025, researchers showed that AI agents in a pipeline that read issue titles or bodies could be instructed to run commands and leak secrets.
+
+The key difference to remember: an environment variable stops shell injection. Nothing equivalent stops prompt injection. So you must limit what the agent can do.
+
+Question 8.
+A ruleset requires only the integration check. A pull request breaks a unit test, so the unit job fails. What happens, and what changes if the team requires the C I gate job instead?
+
+The image showed the C I gate job. In words: it depends on lint, unit, and integration. It has the condition always, so it runs even when an earlier job failed. Its one step exits with an error code if any of the jobs it depends on failed or was cancelled.
+
+The answer: integration is skipped, and a skipped job counts as passing, so the pull request can merge. With C I gate, the gate runs anyway and exits with code 1 because a needed job failed, so the pull request is blocked.
+
+From the slides: the advice is to require the C I gate job and the security workflow, not the individual stages. That way, any failure anywhere blocks the merge, and adding or renaming a job does not require changing the ruleset.
+
+Question 9.
+Which statements about pinning in continuous integration match the lecture? Select all that apply.
+
+The correct statements are:
+First, the Ubuntu latest runner label moves from Ubuntu 24.04 to Ubuntu 26.04 in a gradual rollout from October 19 to November 19, 2026, and during that time a job may land on either image.
+Second, a lint configuration stored outside the repository can make the same code pass on one machine and fail on another.
+Third, pinned versions stop drifting, but they also stop receiving fixes, so upgrade deliberately, in a commit of its own.
+
+The slide is called: a fresh machine every run, pin everything that floats. Its key line is: if a green build can turn red with no code change, something in it was not pinned.
+Here is what floats, and how to pin it.
+The runner image. Do not use Ubuntu latest. Pin Ubuntu 24.04.
+The Python version. Do not use three point x. Pin 3.12. Django 6.1 and the MongoDB backend require at least Python 3.12.
+Packages. Pin Django to exactly version 6.1.1. The MongoDB backend version 6.1.0 accepts only Django 6.1 releases, so an unpinned upgrade to Django 6.2 breaks installation. That is why the statement about accepting 6.2 is false.
+Actions. Do not point at the main branch of an action. Use version 7, or a full commit hash. As of September 2026 the current major versions are: checkout version 7, setup python version 7, upload artifact version 7, and download artifact version 8. Many tutorials still show version 4, which is outdated. That is why the statement saying version 4 is current is false.
+Tool configuration. Commit the lint configuration file to the repository. While preparing the lecture example, a lint configuration outside the repository added extra rules, and the same code failed 6 checks on one machine and passed on another.
+
+Question 10.
+The workflow in the image runs when an issue is opened. An outsider opens an issue with the title shown. What does the step print on the runner?
+
+The image showed a step that runs the shell command echo, followed by the word Triage and then the issue title, inserted directly into the command. The attacker's title was: the word Bug, then a double quote, then a semicolon, then a second echo command that prints the words INJECTED as, followed by a command substitution that runs the who am I command.
+
+The answer: two lines. The first line is Triage Bug. The second line is INJECTED as, followed by the runner's user name.
+
+In the lecture's real run, the second line was INJECTED as root.
+Why it happens: GitHub replaces the expression with the title in the script text before the shell starts. The attacker's double quote closes the original string. The semicolon starts a new command. The shell cannot tell your quotes from the attacker's quotes. This is called script injection. A harmless who am I command proves an outsider can run any command they like.
+
+Question 11.
+About the script injection case and its fix, which passes the title through an environment variable, choose the true statements. Select all that apply.
+
+The correct statements are:
+First, in the environment variable version, the shell expands the title variable as a value, and prints the title literally.
+Second, actionlint flags the vulnerable version for using potentially untrusted input in an inline script.
+Third, GitHub substitutes expressions into the script text before the shell starts.
+
+The fix, in words: the step sets an environment variable called TITLE to the issue title, and then the command echoes Triage followed by the TITLE variable. Because the title arrives as a variable's value, it is never parsed as code. After the fix, actionlint reports no findings.
+The warning actionlint gave on the vulnerable version said: the issue title is potentially untrusted. Avoid using it directly in inline scripts. Instead, pass it through an environment variable.
+
+The two false statements. Exploiting this does not require write access. Anyone with a GitHub account can open an issue on a public repository. And the environment variable trick does not stop prompt injection against an AI agent that reads the issue, because the agent still reads the text.
+
+Question 12.
+The image shows excerpts from a security workflow. Choose the true statements. Select all that apply.
+
+The image, in words. Lines 8 and 9 set the job's permissions so the token can only read the repository contents. Line 16 uses the checkout action, referenced by a full 40 character commit hash, with a comment saying version 7.0.1. Line 18 sets persist credentials to false. Line 19 uses the setup python action, also pinned by a full commit hash, with a comment saying version 7.0.0.
+
+The correct statements are:
+First, line 18 stops checkout from leaving the job's token in the local git configuration for later steps.
+Second, since version 7, checkout refuses to check out code from a fork in pull request target and workflow run workflows, unless explicitly allowed.
+Third, line 16 references the action by a full commit hash, which is the only immutable way to reference an action.
+
+From the slides:
+Lines 8 and 9 are a least privilege token. The job's token can read the repository and nothing more, so a compromised step cannot push code or create releases.
+Lines 16 and 19 pin by commit hash. A version tag can be moved. A full commit hash cannot. The version comment is only there for humans to read, and GitHub does not check that it matches. That is why the statement saying GitHub verifies the comment is false.
+The trade off: hash pins never update themselves, which is why the statement about automatic updates is false. Let a bot, such as Dependabot, propose updates, and review each one.
+
+The lecture's case study for why this matters happened in March 2025. An attacker with write access to a popular action, called t j actions changed files, pointed its version tags at a malicious commit. Every workflow that used the action by tag ran code that dumped the runner's memory, including secrets, into the job log. The action was used in more than 23,000 repositories, and public repositories have public logs. The advisory came out the next day, tracked as C V E 2025 30066, and the advice was to rotate every secret those workflows could see.
+
+Question 13.
+The set of DORA software delivery metrics has changed over time. Which metric was added in 2024, turning four key metrics into five?
+
+The answer: deployment rework rate.
+
+The five DORA metrics fall into two groups.
+Throughput metrics:
+Change lead time, the time from a commit to a successful production deployment.
+Deployment frequency, how often changes are deployed.
+Failed deployment recovery time, the time to recover from a deployment that needs immediate intervention.
+Instability metrics:
+Change fail rate, the share of deployments that need immediate intervention, such as a rollback or a hotfix.
+Deployment rework rate, the share of deployments that are unplanned and caused by a production incident.
+
+How the set changed. In 2023, mean time to recover was renamed failed deployment recovery time. In 2024, deployment rework rate was added, and the four keys became five.
+How to use them: track one application over time. Do not rank teams by them, because of Goodhart's law: a measure that becomes a target stops measuring.
+
+Question 14.
+Consider the merged main from the two branch case in the lecture, where Ana changed duration to return minutes and Ben added a two hour limit that calls duration. Select all that apply.
+
+The correct statements are:
+First, only a test that runs on the integrated code can detect this kind of conflict.
+Second, the three hours is refused test still passed on the broken main, but for the wrong reason.
+Third, Git merged the two branches without reporting any conflict.
+
+The false statements: it is not a textual conflict, so merging in the opposite order would not have shown a conflict either. And the test run reported one failure, not two. The lecture's run showed one failed, four passed.
+
+The lecture adds the stale green check. Ben opens his pull request, and its check tests Ben's change merged with main as it was at that moment. Then Ana's pull request merges and main moves, but Ben's check is not re-run. It still shows green, but that green is stale. Ben merges, and the push to main runs the tests on both changes together, which fails. The green check only promised that Ben's change worked with the old main. It said nothing about the new main.
+
+How teams close the gap: update the branch from main before merging, which re-runs the check. Require branches to be up to date before merging, which is a repository rule. Or use a merge queue, which tests each pull request combined with the ones merging ahead of it, and merges only if that combination is green.
+
+Question 15.
+The lecture read the Hilton and others study of continuous integration adoption, published at ASE in 2016, the way a reviewer would. Which reported comparison is the most persuasive, because it partly controls for the possibility that popular projects are simply different?
+
+The answer: the same projects released 0.34 times a month before adopting continuous integration, versus 0.54 times a month with it.
+
+This is a before and after comparison of the same projects, so things like popularity and team culture are held constant.
+
+The study's findings. It examined 34,544 GitHub projects, 1.53 million builds, and surveyed 442 developers. Forty percent of all projects used a continuous integration service, compared with 70 percent of the most starred projects. Projects with continuous integration released 0.54 times a month, versus 0.24 without, and 0.34 for the same projects before they adopted it. The median pull request with a status check merged 1.6 hours sooner. The top reasons for not using continuous integration were unfamiliarity, at 47 percent, and having no automated tests, at 44 percent.
+
+The limits a careful reader notes.
+It is correlational. Popular, active projects may adopt continuous integration and release often for the same underlying reason.
+Construct. Using continuous integration was measured as using a C I service, which is tool adoption, not the practice.
+Self selection. Ninety two percent of survey respondents used it, against 40 percent of projects overall.
+Era. The data came from the Travis C I period, before GitHub Actions existed.
+
+A second line of evidence comes from DORA's practitioner surveys, which associate better delivery with teams that keep three or fewer active branches, merge to the mainline at least daily, and avoid code freezes. The conclusion: continuous integration causing better outcomes is a well supported hypothesis, not a proven law.
+
+Question 16.
+The lecture examined the widely cited chart claiming a defect costs about 100 times more to fix in production than in design, attributed to the IBM Systems Sciences Institute. What did tracing the claim show?
+
+The answer: it led back to course notes from 1981 or earlier, with no published data. And a later study of 171 projects found that time to fix usually did not differ significantly by phase.
+
+So why shift security left at all? The lecture gives three arguments that hold up.
+Fast feedback. A finding on the pull request reaches the author while the change is fresh.
+Exposure. A vulnerable dependency or a leaked secret that reaches main is public, deployed, or both. Blocking it before merge narrows that window.
+Automation. A check that runs on every change cannot be forgotten under deadline pressure.
+
+DevSecOps means security checks become pipeline stages, run automatically on every change, with the same red or green verdict as tests. The pipeline itself, with its actions, tokens, and secrets, is part of the software supply chain and must be secured too. United States guidance, NIST special publication 800 204 D from 2024, maps these pipeline measures to the Secure Software Development Framework.
+
+Question 17.
+The image shows lines 23 to 33 of a security workflow. Before the fail level warning option was added to line 33, the deployment check on the example service's original settings reported four security warnings. What did that step do?
+
+The image, in words. Line 23 installs the requirements plus two pinned tools, pip audit and bandit. Lines 24 and 25 run pip audit on the requirements file, to find known vulnerable dependencies. Lines 26 and 27 run bandit on the project's own code, excluding the tests. Lines 28 to 33 are the production settings check. They set an environment variable called Django secure to 1, generate a strong throwaway secret key for this run, and then run Django's manage dot py check, with the deploy option and the fail level warning option.
+
+The answer: it exited with code 0, so the step and the build stayed green despite the warnings.
+
+The lecture compared four security checks.
+Pip audit checks whether pinned packages have published vulnerabilities. Its blind spot is unknown flaws and your own code. On the pinned set it found nothing. On the same app with the older Django 4.2.0, it found 51 advisories and exited with code 1.
+Bandit checks your own Python code for risky patterns, such as shell equals true, eval, or weak cryptography. It found zero issues.
+The Django deploy check asks whether production settings are safe. On the original settings it found 4 warnings, but exited with code 0.
+Secret scanning, a GitHub feature, checks whether someone committed a credential. Push protection can block the push itself.
+The lesson: three of the four checks found nothing, and the one that found real problems exited 0, so the pipeline would have stayed green.
+
+The four warnings were:
+W001, no security middleware, so the HTTPS settings had no effect. A true positive.
+W002, no clickjacking protection. Low risk for a JSON API, but cheap to fix.
+W003, no cross site request forgery middleware. Not exploitable today, but critical the day session login is added.
+W009, a short or weak secret key. A true positive, and bandit did not flag it.
+
+The fixes: add the middleware, switch production hardening on with the Django secure environment variable, and run the check with fail level warning, which makes it exit 1 on any warning. The result was 0 issues. And remember the triage rule: every finding ends as fixed, accepted with a reason, or marked a false positive with a reason, written down, not silenced.
+
+Question 18.
+A pipeline deploys automatically to staging. Its deploy production job uses the environment called production, and that environment has a required reviewer protection rule. The team deletes the rule in the repository settings. What changes?
+
+The answer: the workflow file does not change. The practice becomes continuous deployment, and every change that passes the automated stages reaches production with no human gate.
+
+Know these three terms precisely.
+Continuous integration: everyone integrates to the mainline at least daily, and every integration is verified by an automated build and tests.
+Continuous delivery: every change that passes the pipeline is releasable at any moment. Releasing it is a business decision, a button.
+Continuous deployment: every change that passes the pipeline is released to production automatically. There is no button.
+Continuous delivery is a prerequisite for continuous deployment. The two differ only in whether the release gate is a person, or nothing. When someone says we do C D, ask which one.
+
+Plan caveat: on the GitHub Free, Pro, and Team plans, required reviewers and wait timers work only in public repositories. A common substitute is a separate production workflow started by hand.
+And what a gate is for: a reviewer should approve a release decision, such as timing, communication, and risk. A reviewer should not be the only thing checking correctness. If approval is where bugs get caught, the automated stages are missing tests.
+
+Question 19.
+The repository has the code owners file in the image and a ruleset with require review from code owners turned on. A pull request changes only the expected value in one assertion in the booking unit tests file, and all checks pass. Who must approve it?
+
+The image showed the code owners file. In words, it says: changes to the pipeline or to the tests need a maintainer review. The folder dot github is owned by the RoomBook maintainers team. The folder booking slash tests is also owned by the RoomBook maintainers team.
+
+The answer: a member of RoomBook maintainers, because the file is under the booking tests folder, and changing an expected value changes the specification.
+
+From the slides, who must approve:
+A change to application code only needs any one reviewer.
+A change to a workflow file needs a maintainer, the code owner of the dot github folder.
+A change to a test's expected value needs a maintainer, the code owner of the tests folder.
+
+Why tests get special protection. The loophole is that a pull request can edit the workflow that checks it. It can delete the test step, add continue on error, or loosen a test's assertion. Its checks then pass honestly, on the weakened pipeline. Required checks alone cannot catch this.
+The rule this demands: a failing test is evidence about the product until proven otherwise. Any automated change to an assertion is a specification change, and it goes through a pull request and a code owner.
+The lecture showed so called self healing tests going wrong. A one line edit flipped the one hour test so it expected the booking to be refused. The build went fully green, with 5 passed, and the bug was now protected by a test that asserts it.
+
+Question 20.
+The image shows a complete workflow file. A developer pushes a new commit to a feature branch that has an open pull request into main. For the pull request run that starts, what does line 16 check out?
+
+The image showed the first workflow, called C I. In words: it runs on a push to the main branch, and on every pull request. The token can only read repository contents. It has one job called test, on Ubuntu 24.04, with a 10 minute timeout. Line 16 is the checkout action, version 7. Then it sets up Python 3.12 with a pip cache, installs requirements, and runs the unit tests with pytest.
+
+The answer: a merge commit that GitHub creates by merging the branch head into main. Its reference is refs, pull, the pull request number, merge.
+
+From the slide called: which commit did that green check actually test.
+On a push to main, the commit that was pushed is tested.
+On a pull request, a merge commit is tested. It shows your code as it would look after merging. It runs again when the pull request is opened, reopened, or its branch gets a new commit, but not when the base branch moves.
+The branches filter on lines 4 and 5 applies only to push. It does not stop pull request runs.
+If a step needs the pull request's own head commit, use the pull request head hash from the event, because the default commit is the merge commit.
+Other notes on this file: the read only token is least privilege. The pinned image is Ubuntu 24.04, not latest. The 10 minute timeout replaces the 360 minute default. And pytest's exit code decides green or red.
+
+That completes the quiz. Now, the remaining lecture material that you should also know.
+
+What continuous integration really is.
+The definition: each team member merges their changes into a shared codebase at least daily, and each integration is verified by an automated build, including tests. Continuous integration is a practice. A C I service is only a tool that supports the practice.
+A popular three question test. Keep your hand up only while every answer is yes. One: does everyone push to a shared mainline at least once a day? Two: does every push trigger an automated build and test? Three: when the build breaks, is it usually green again within ten minutes?
+If you cannot fix a broken build within ten minutes, revert to the last green commit first, then investigate calmly. A red mainline blocks everyone else.
+There is a contested question: is running a build on feature branches really continuous integration? The strict position says no, it is only semi integration, sometimes called C I theater. The pull request position says reviewing before integration has real value. The real deciding variables are branch lifetime and review latency. A branch merged within a day is effectively continuous integration. A branch open for two weeks is not, whatever the tooling.
+Keep the commit build fast, about ten minutes. For example, five developers integrating six times a day makes 30 builds a day. If everyone waits, a 20 minute build costs 600 developer minutes a day, which is 10 hours, while a 5 minute build costs 150 minutes, which is two and a half hours.
+
+How GitHub Actions decides green or red.
+A step fails when its command exits with a non zero code. Then the remaining steps are skipped and the job fails.
+Pytest exit codes: 0 means all tests passed, which is green. 1 means some tests failed. 4 means a usage error, such as a wrong path. And 5 means no tests were collected, which is red. Exit code 5 is your friend, because a wrong path turns red instead of a silent zero tests, all passed.
+There are three ways a failing suite can report green. One, adding or true after pytest forces the exit status to 0. Two, piping pytest into the tee command, because a pipeline's status is its last command, and the default shell runs without the pipe fail option. The fix is to set the shell explicitly so pipe fail is on. Three, continue on error set to true, which makes the step show red but the job and the check green.
+The lesson: a pipeline that cannot turn red is worse than no pipeline. Break a test on purpose to prove your check can go red.
+Cache versus artifact. A cache reuses slow to fetch files, such as pip downloads, between runs, and a job must still work if the cache is missing. An artifact keeps files a job produced, to pass to later jobs or download after the run. Artifacts are kept 90 days by default.
+
+The deployment pipeline. Every commit to the mainline enters it, and there is no special release build. Stages are ordered cheap and fast first: the commit stage takes minutes, the acceptance stage tens of minutes, then staging, then production. A failure at any stage stops that candidate. When a late stage catches a bug, ask whether an earlier, faster stage could have caught it, and if so, add that test there.
+
+Six pipeline principles, and the failure each prevents.
+One. Build once and promote the same package. This prevents shipping something different from what you tested.
+Two. Deploy the same way to every environment. This prevents production being the first place the deploy procedure ever runs.
+Three. Smoke test every deployment. This prevents deployed being mistaken for working.
+Four. Test in a copy of production. This catches bugs that only exist in the real database engine.
+Five. Every change goes through the pipeline. This prevents batches hiding which change broke things.
+Six. Stop the line on any failure. This stops bad candidates slipping onward.
+RoomBook's pipeline meets five of the six. It does not yet smoke test, because its deploy steps are placeholders. Being honest about that gap is part of the method.
+The lecture also tells the case of a manual deployment to eight servers where one server was missed, the Knight Capital incident. It is the argument for automated, identical deployment.
+
+A threat model for a workflow. The principle: treat everything that arrives from outside the repository's maintainers as data, never as code. Five entry points, each with a standard defense.
+A pull request from a fork. Pull request runs get a read only token and no secrets. Avoid the pull request target trigger.
+Third party actions. Pin them to a full commit hash.
+The job's token. Give it read only contents permission, and grant more per job only when needed.
+Secrets. Keep few of them, and never use structured secrets like JSON or YAML, because log redaction relies on an exact match.
+Status checks. Require checks from an expected source, GitHub Actions.
+
+Protecting main with a ruleset. The rules are: restrict deletions and block force pushes, require a pull request before merging, require approvals and review from code owners, require status checks to pass, and require branches to be up to date. Keep the bypass list empty or tiny. Anyone with read access can see the active rulesets.
+
+Flaky tests. A flaky test passes and fails on the same code. At Google in 2016, about 1.5 percent of test runs were flaky, 16 percent of tests showed some flakiness, and 84 percent of pass to fail transitions involved a flaky test. The top causes, from a study of 201 fixes by Luo and others in 2014, were asynchronous waits, concurrency, and test order.
+The lecture's example was a function that suggested a free room by taking the first item from a set. Python randomizes set order between runs, so the test failed 60 times in 100 runs of identical code. If you retry up to three times, all three fail only about 22 percent of the time, so the build is green 78 percent of the time, while users still get a random room. Loosening the test to accept any of the rooms is always green, but users still get a random room. The real fix was in the product: always suggest the lowest room number. After that, there were zero failures in 100 runs. Deciding what the product should do is a requirement, decided by people.
+Research called FlakyFix, from 2024 and 2025, showed language models can predict which of 13 fix categories a flaky test needs, but only when the root cause is in the test, not in the product code.
+
+That is the end of Chapter 8. The big ideas: continuous integration is a practice, not a tool. Test the merged result, not the branch alone. Pin everything that floats. A pipeline must be able to turn red. Treat outside input as data, never code. Use one gate job as the required check. And protect tests and workflows with code owners, because changing a test changes the specification.
