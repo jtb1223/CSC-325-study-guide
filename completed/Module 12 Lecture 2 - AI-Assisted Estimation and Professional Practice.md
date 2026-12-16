@@ -177,18 +177,16 @@ Semantic embeddings reduce this problem but do not remove it: the costly part, a
 
 A recent study: four LLMs predicting story points (relative effort units) on 16 open-source projects.
 
-| 0.60                    |         | Correlation with the team’s story points (Pearson r) |                                 |      |            |
-|-------------------------|---------|------------------------------------------------------|---------------------------------|------|------------|
-| 0.50                    |         | 0.44                                                 | 0.46                            |      |            |
-| 0.40                    | 0.37    |                                                      | 0.40                            | 0.34 |            |
-| 0.30                    |         |                                                      |                                 | 0.24 | 0.27       |
-| 0.20                    |         |                                                      |                                 |      |            |
-| 0.10                    |         |                                                      |                                 |      |            |
-| 0.00                    |         |                                                      |                                 |      |            |
-|                         | Kimi K2 |                                                      | DeepSeek-V3.2 Gemini Flash-Lite |      | GPT-5 nano |
-| Zero-shot Five examples |         |                                                      |                                 |      |            |
+Correlation with the team's story points (Pearson r). *Values re-read from the PDF chart; the original conversion was garbled. Bar-to-model pairing reconstructed from chart layout.*
 
-Read it like a reviewer What was measured: agreement with the team’s own story points, not actual hours. Strength: r ≈ 0.4 leaves over 80% of the variation unexplained. 0.34 Data: the benchmark is public; a model may have seen it in training. Rigor: the authors note results lack statistical tests.
+| Model | Zero-shot | Five examples |
+|-------|-----------|---------------|
+| Kimi K2 | 0.37 | 0.44 |
+| DeepSeek-V3.2 | 0.40 | 0.46 |
+| Gemini Flash-Lite | 0.24 | 0.34 |
+| GPT-5 nano | 0.27 | 0.34 |
+
+Read it like a reviewer What was measured: agreement with the team’s own story points, not actual hours. Strength: r ≈ 0.4 leaves over 80% of the variation unexplained. Data: the benchmark is public; a model may have seen it in training. Rigor: the authors note results lack statistical tests.
 
 A second warning, from requirements research: an LLM chatbot conducting requirements interviews produced a project price when asked, although it had no reliable basis for any calculation. Fluent numbers are not evidence.
 
