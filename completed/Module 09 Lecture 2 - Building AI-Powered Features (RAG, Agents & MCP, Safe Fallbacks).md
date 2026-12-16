@@ -1,6 +1,6 @@
 Module 9 · Lecture 2
 
-## B uilding AI-Powered Features
+## Building AI-Powered Features
 
 Knowledge, Tools, and Budgets: RAG, Agents & MCP, Safe Fallbacks
 
@@ -98,7 +98,7 @@ Keyword (BM25) Semantic Meaning. Great for paraphrases.
 
 Hybrid = keyword + semantic, merged with rank fusion; often the most accurate.
 
-DB ere vectors live: a database with vector search. eg Wh .., MongoDB Atlas Vector Search or pgvector. For learning, plain Python is enough.
+DB: Where vectors live: a database with vector search, e.g., MongoDB Atlas Vector Search or pgvector. For learning, plain Python is enough.
 
 ## Running Example: "Ask the Reviews"
 
@@ -183,7 +183,7 @@ Same rule as Lecture 1: choose the simplest design that meets the acceptance cri
 
 Every tool result is new text: data, not instructions.
 
-! o Yur code is the security checkpoint.
+! Your code is the security checkpoint.
 
 Tool results, here customer reviews, are untrusted text going straight into the model.
 
@@ -232,7 +232,7 @@ You've seen it already: it's how Claude Code read a Figma design in Module 4.
 
 ## Code + Live Demo: An MCP Server for Review Search
 
-from mcp.server.mcpserver import MCPServer from rag import retrieve REVIEWS = [{"id": "R-101", "text": "Bluetooth keeps dropping every few minutes"}] mcp = MCPServer("review-store") @mcp.tool() def search\_reviews(query: str) -> list[dict]: """Search stored customer reviews by text. Read-only.""" return retrieve(query, REVIEWS) if \_name\_\_ == "\_\_main\_\_": mcp.run() # stdio transport by default
+from mcp.server.mcpserver import MCPServer from rag import retrieve REVIEWS = [{"id": "R-101", "text": "Bluetooth keeps dropping every few minutes"}] mcp = MCPServer("review-store") @mcp.tool() def search\_reviews(query: str) -> list[dict]: """Search stored customer reviews by text. Read-only.""" return retrieve(query, REVIEWS) if \_\_name\_\_ == "\_\_main\_\_": mcp.run() # stdio transport by default
 
 Live demo Register the server in Claude Code, then ask: "What do customers say about the Bluetooth connection?"
 
@@ -349,9 +349,9 @@ A local server runs with your privileges. Install servers like any package: only
 
 | E 2 | Need RAG at all: Small, stable data → prompt + caching               | building: does it need RAG, tools, or neither? What's its budget? Which |
 |-----|----------------------------------------------------------------------|-------------------------------------------------------------------------|
-| 3 3 | th W orkflow first: The model asks, your code decides; MCP is e plug | trifecta legs does it have?                                             |
-| 4   | Budgets: Lency, tokens, steps, spend, rate: enforced in at code      | Next: Module 10                                                         |
-| 5   | Defend: Every new input is an injection path; humans d ecide         | Testing AI-Powered Systems: how do you test output that changes?        |
+| 3   | Workflow first: The model asks, your code decides; MCP is the plug   | trifecta legs does it have?                                             |
+| 4   | Budgets: Latency, tokens, steps, spend, rate: enforced in code       | Next: Module 10                                                         |
+| 5   | Defend: Every new input is an injection path; humans decide          | Testing AI-Powered Systems: how do you test output that changes?        |
 
 ## References
 

@@ -42,8 +42,6 @@ Three ways a team can combine its work. They differ mainly in how often they do 
 
 Continuous integration Everyone pushes to one mainline at least daily; each integration is minutes of work.
 
-## IOOOOOOOOOOC
-
 time →
 
 Read the evidence carefully. The author most associated with CI argues that integration effort grows non-linearly with the amount integrated — and states plainly that he knows of no serious study measuring it; his support is practitioner experience.
@@ -56,13 +54,13 @@ Ana and Ben both start from the same main. Each runs the tests. Each sees green.
 
 Ana — changes what duration() returns
 
-# main, before def duration(start, end): """Length of a booking, in hours.""" return (end - start).totalseconds() / 3600 # ana/minutes, after (her test now expects 90) def duration(start, end): """Length of a booking, in whole minutes.""" return int((end - start).total\_seconds() // 60)
+# main, before def duration(start, end): """Length of a booking, in hours.""" return (end - start).total\_seconds() / 3600 # ana/minutes, after (her test now expects 90) def duration(start, end): """Length of a booking, in whole minutes.""" return int((end - start).total\_seconds() // 60)
 
 Ben — adds a two-hour booking limit
 
-# ben/limit, branched from the old main MAXHOURS = 2
+# ben/limit, branched from the old main MAX\_HOURS = 2
 
-def exceedslimit(start, end): """Bookings longer than MAXHOURS are refused.""" return duration(start, end) > MAXHOURS # his tests def testthreehoursisrefused(): assert exceedslimit(T(9), T(12)) def testonehourisfine(): assert not exceedslimit(T(9), T(10))
+def exceeds\_limit(start, end): """Bookings longer than MAX\_HOURS are refused.""" return duration(start, end) > MAX\_HOURS # his tests def test\_three\_hours\_is\_refused(): assert exceeds\_limit(T(9), T(12)) def test\_one\_hour\_is\_fine(): assert not exceeds\_limit(T(9), T(10))
 
 ana/minutes: 3 passed
 
@@ -80,9 +78,9 @@ pytest on the merged main (real output, trimmed)
 
 \* 8d2af5c Merge branch 'ben/limit'
 
-def testonehourisfine():
+def test\_one\_hour\_is\_fine():
 
-| \                                        | assert not exceedslimit(T(9), T(10))                                                  |
+| \                                        | assert not exceeds\_limit(T(9), T(10))                                                |
 |------------------------------------------|---------------------------------------------------------------------------------------|
 | * d123142 Add 2-hour booking limit       | E assert not True                                                                     |
 | *   29609b4 duration() returns minutes / | FAILED booking/tests/test_limit.py::test_one_hour_is_fine 1 failed, 4 passed in 0.02s |
@@ -231,7 +229,7 @@ Organised so the pipeline can run fast checks first and slow checks later.
 
 ## roombook/
 
-.github/workflows/ci.yml .github/workflows/pipeline.yml booking/rules.py booking/models.py booking/views.py booking/tests/unit/ booking/tests/integration/ config/settings.py requirements.txt ruff.toml first workflow multi-stage pipeline booking rules, pure Python Django model DRF endpoint fast: no database slow: needs MongoDB reads MONGODBURI exact versions lint rules, pinned
+.github/workflows/ci.yml .github/workflows/pipeline.yml booking/rules.py booking/models.py booking/views.py booking/tests/unit/ booking/tests/integration/ config/settings.py requirements.txt ruff.toml first workflow multi-stage pipeline booking rules, pure Python Django model DRF endpoint fast: no database slow: needs MongoDB reads MONGODB\_URI exact versions lint rules, pinned
 
 requirements.txt (complete file) django==6.1.1 djangorestframework==3.18.1 django-mongodb-backend==6.1.0 pytest==9.1.1 The MongoDB backend 6.1.0 declares Django ≥ 6.1, < 6.2 and Python ≥ 3.12. Its version must track Django’s minor version.
 
@@ -335,7 +333,7 @@ Do this on your own repository, or a fork of the example.
 
 | 1 | Create .github/workflows/ci.yml with the file from slide 14; commit it on a branch.               | What step 4 shows(real output, trimmed)                                                                                                                                 |
 |---|---------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 2 | Push and open a pull request. Open the Actions tab and watch the run: queued → in progress → ✓.   | def test_duration_of_ninety_minutes(): assert duration(T(9), T(10, 30)) == 91 E assert 90 == 91 booking/tests/unit/testrules.py:11: AssertionError                      |
+| 2 | Push and open a pull request. Open the Actions tab and watch the run: queued → in progress → ✓.   | def test_duration_of_ninety_minutes(): assert duration(T(9), T(10, 30)) == 91 E assert 90 == 91 booking/tests/unit/test\_rules.py:11: AssertionError                      |
 | 3 | Break a test on purpose — change == 90 to == 91 in test_rules.py — and push.                      | FAILED booking/tests/unit/test_rules.py::test_duration... 1 failed, 4 passed in 0.03s                                                                                   |
 | 4 | Open the red run, expand the failing step, and find the FAILED line and the assertion above it.   | Reading a red run like a professional Read from the bottom up. The summary names the test; the E lines show actual vs. expected; the file:line points at the assertion. |
 | 5 | Revert the change and push again. The same pull request turns green.                              | Ask what changed. With small, frequent integrations only a few commits can be responsible — diff them. Reproduce locally with the same command the step ran.            |
@@ -501,7 +499,7 @@ pipeline.yml, the integration job — a service container that lives exactly as 
 |                                           |                                                         | 46 | ping — no “connection refused” race.                                                                  |
 | 47                                        | --health-interval 5s --health-retries 10                |    |                                                                                                       |
 | 48                                        | env:                                                    |    |                                                                                                       |
-| 49                                        | MONGODBURI: mongodb://localhost:27017                   |    |                                                                                                       |
+| 49                                        | MONGODB\_URI: mongodb://localhost:27017                 |    |                                                                                                       |
 | 50                                        | steps:                                                  |    | settings.py reads MONGODB_URI, so the same code                                                       |
 | 1                                         | - uses: actions/checkout@v7                             | 49 | runs locally and in CI.                                                                               |
 | 52                                        | - uses: actions/setup-python@v7                         |    |                                                                                                       |
@@ -540,6 +538,14 @@ pipeline.yml, package and deploy-staging — the artifact is the release candida
 | 77 |                                            |    | 256 of what was deployed; production    |
 
 must print the same hash. run: sha256sum roombook.tar.gz # record what was deployed Package only on main. On a PR, github.ref is refs/pull/N/merge, so this one test is enough for our two triggers. Build the candidate once, from the exact commit that passed every stage.
+
+Line notes for the YAML above:
+
+- **59**: Package only on main. On a PR, github.ref is refs/pull/N/merge, so this one test is enough for our two triggers.
+- **63**: Build the candidate once, from the exact commit that passed every stage.
+- **66**: The artifact is named by commit SHA: one candidate per commit, never overwritten.
+- **72**: Refers to a configured environment, the hook for protection rules (next slide).
+- **77**: Placeholder deploy. It records the SHA-256 of what was deployed; production must print the same hash.
 
 ## The release gate: one setting separates Delivery from Deployment
 

@@ -1,5 +1,11 @@
 CSC 325 STUDY GUIDE: PDF-TO-MARKDOWN CONVERSION LOSS REPORT
 ============================================================
+STATUS: All items below were fixed in the markdown files on 2026-12-15.
+        A re-check afterwards found no stripped underscores, no dropped text, and no
+        garbled words. Chart labels marked [reconstructed] are labeled as such in the
+        markdown too.
+        Correction: in M11 L2, the "No row has a single answer..." note was not
+        missing. It was split off from its ★. It has been rejoined.
 Compared: 11 PDFs in "Downloads\chapters 8-13 final review pdfs"
      vs:  11 markdown files in "CSC-325-study-guide\completed"
 

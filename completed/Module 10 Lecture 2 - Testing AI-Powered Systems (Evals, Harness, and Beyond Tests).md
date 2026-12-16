@@ -6,7 +6,7 @@ Last time: high scores don't tell you whether the model invents facts, changes a
 
 In this session What an eval is, and the three levels Checks for hallucination, drift, and bias A small eval harness you can run in your pipeline Quality beyond “all tests pass”
 
-| Golden set | Run 5× | Grade | Compare to b seline | Pass / block |
+| Golden set | Run 5× | Grade | Compare to baseline | Pass / block |
 |------------|--------|-------|---------------------|--------------|
 |------------|--------|-------|---------------------|--------------|
 
@@ -34,7 +34,7 @@ Goals 1–4 build the evaluation suite; goal 5 completes the module outcome.
 | 2 | Write checks that measure hallucination, including citation grounding          |               |                                                                                                                               |
 | 3 | Check an LLM judge against human labels before trusting it                     | Part B        | Parts A–C build the suite. Part D supplies the concerns beyond “tests pass.”                                                  |
 | 4 | Detect drift against a baseline, and test for bias with counterfactual pairs   | Part B        |                                                                                                                               |
-| 5 | Build a lightweight eval harness and name quality concerns beyond “tests pass” | Pt CD         |                                                                                                                               |
+| 5 | Build a lightweight eval harness and name quality concerns beyond “tests pass” | Part C–D      |                                                                                                                               |
 
 ## Where Lecture 1 Left Us
 
@@ -369,7 +369,7 @@ Same four parts underneath: dataset, task, grader, threshold.
 
 • Prompts, models, and test cases in one config file  
 • Code-based assertions: equals, contains, is-json, python  
-• Model-graded assertions: llm-rubric, factuality, contextfaithfulness
+• Model-graded assertions: llm-rubric, factuality, context-faithfulness
 
 ## Tracing tools, e.g., LangSmith
 

@@ -190,6 +190,8 @@ Higher = costlier per run, runs less often Lower = cheap, fast, run on every pus
 
 1 Deterministic shell Validation, fallback, allowlists, budget guard · model mocked, exact asserts, every push (Slide 12)
 
+Practitioners interviewed about LLM-assisted testing stressed “human oversight and careful validation” (Santana et al., 2025).
+
 ## Strategy 1: Test the Deterministic Shell Exactly
 
 The model is unpredictable; your code's reaction to it shouldn't be. Fake the model and assert exactly.

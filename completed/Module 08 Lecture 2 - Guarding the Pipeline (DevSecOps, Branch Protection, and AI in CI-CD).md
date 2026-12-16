@@ -149,7 +149,7 @@ Add the middleware, and switch production hardening on with an environment varia
 
 security.yml, lines 23–33 — every tool pinned, every gate on an exit code.
 
-23 24 25 26 27 28 29 30 31 32 33 - run: pip install -r requirements.txt pip-audit==2.10.1 bandit==1.9.4 - name: Known-vulnerable dependencies run: pip-audit -r requirements.txt - name: Static analysis of our own code run: bandit -q -r booking config -x booking/tests - name: Production settings check env: DJANGOSECURE: "1" run: | export DJANGO\_SECRET\_KEY="\$(python -c 'import secrets; print(secrets.token\_urlsafe(50))')" python manage.py check --deploy --fail-level WARNING
+23 24 25 26 27 28 29 30 31 32 33 - run: pip install -r requirements.txt pip-audit==2.10.1 bandit==1.9.4 - name: Known-vulnerable dependencies run: pip-audit -r requirements.txt - name: Static analysis of our own code run: bandit -q -r booking config -x booking/tests - name: Production settings check env: DJANGO\_SECURE: "1" run: | export DJANGO\_SECRET\_KEY="\$(python -c 'import secrets; print(secrets.token\_urlsafe(50))')" python manage.py check --deploy --fail-level WARNING
 
 23 25 27 32 A strong throw-away key, generated per run. No real secret is needed to check settings. 33 --fail-level WARNING turns warnings into a red build.
 
@@ -234,9 +234,9 @@ A flaky test, written for this lecture
 
 Python randomises string hashing per process, so a set’s iteration order changes between runs. Seeds 0 and 1 pass; 2 and 3 fail.
 
-def first\_free(free\_rooms): """Suggest one free room to the user.""" return next(iter(freerooms)) from booking.rules import first\_free
+def first\_free(free\_rooms): """Suggest one free room to the user.""" return next(iter(free\_rooms)) from booking.rules import first\_free
 
-def test\_suggests\_a\_free\_room(): assert firstfree({"L-204", "L-205", "L-206"}) == "L-204"
+def test\_suggests\_a\_free\_room(): assert first\_free({"L-204", "L-205", "L-206"}) == "L-204"
 
 Measured: 60 failures in 100 runs of identical code
 
@@ -254,7 +254,12 @@ Language models can predict the category of fix a flaky test needs (13 categorie
 
 The real fix is in the product code
 
-## """Suggest one free room to the user.""" return next(iter(freerooms)) """Suggest one free room: the lowest room nu mber."""
+```diff
+- """Suggest one free room to the user."""
+- return next(iter(free_rooms))
++ """Suggest one free room: the lowest room number."""
++ return min(free_rooms)
+```
 
 Measured after the fix: 0 failures in 100 runs
 
@@ -272,7 +277,7 @@ Reproduced: a real bug, a one-line “healing” edit, and a green build that sh
 
 | The bug                                                                                         | The “healing” edit to test_one_hour_is_fine                               |
 |-------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------|
-| duration() was changed to return minutes. A new rule still compares it with a limit of 2 hours: | assert not exceeds_limit(T(9), T(10)) assert exceedslimit(T(9), T(10))    |
+| duration() was changed to return minutes. A new rule still compares it with a limit of 2 hours: | assert not exceeds_limit(T(9), T(10)) assert exceeds_limit(T(9), T(10))  |
 | 60 > 2, so a one-hour booking is refused.                                                       |                                                                           |
 | The test suite catches it: 1 failed, 4 passed.                                                  | Build: 5 passed                                                           |
 |                                                                                                 | Every check is green. The bug is now protected by a test that asserts it. |
