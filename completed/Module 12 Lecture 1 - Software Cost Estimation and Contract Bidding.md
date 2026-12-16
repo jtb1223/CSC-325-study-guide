@@ -439,16 +439,11 @@ Match the contract to the cone. Fixed price before requirements are complete ask
 
 Simulation: n firms estimate the same true cost of 100 with honest, unbiased error. The lowest bid wins.
 
-|     |     | Median winning cost estimate vs number of bidders (true cost = 100) |   |   |
-|-----|-----|---------------------------------------------------------------------|---|---|
-| 110 |     |                                                                     |   |   |
-|     | 100 |                                                                     |   |   |
-|     |     | 90                                                                  |   |   |
-| 83  |     |                                                                     |   | 6 |
-| 55  |     |                                                                     |   |   |
-| 2   |     |                                                                     |   |   |
-| 0   |     |                                                                     |   |   |
-|     |     |                                                                     | 6 | 8 |
+Median winning cost estimate vs number of bidders (true cost = 100). *Values re-read from the PDF chart; the original conversion was garbled.*
+
+| Number of bidders | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|-------------------|---|---|---|---|---|---|---|---|
+| Median winning estimate | 100 | 90 | 85 | 82 | 80 | 78 | 77 | 76 |
 
 With five honest bidders The winner’s cost estimate is typically 20% too low, and below the true cost in 97% of competitions.
 
