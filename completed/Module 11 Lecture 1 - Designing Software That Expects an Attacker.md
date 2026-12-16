@@ -225,11 +225,19 @@ Boxes outside actors Circle your system Shelf stored data Arrows what moves Dash
 
 One page · label every arrow with what it carries · if you can't name it, stop — you just found something you don't understand
 
-| customer   |           |              | review storage                  | Worth protecting • What customers         |
-|------------|-----------|--------------|---------------------------------|-------------------------------------------|
-|            | review se |              |                                 | wrote, and who wrote it                   |
-|            |           |              |                                 | • Maya's staff login                      |
-| Maya ogin, |           | tags, answer | model service (another company) | • The key that pays for the model service |
+| #   | From                      | To                              | Arrow carries              |
+|-----|---------------------------|---------------------------------|----------------------------|
+| 1   | Customer                  | Brightline review service       | review, photo              |
+| 2   | Brightline review service | Review storage                  | read / write               |
+| 3   | Brightline review service | Model service (another company) | review, question           |
+| 3   | Model service             | Brightline review service       | tags, answers              |
+| —   | Maya                      | Brightline review service       | login, questions           |
+
+Worth protecting:
+
+• What customers wrote, and who wrote it
+• Maya's staff login
+• The key that pays for the model service
 
 ★ You built this system in Module 9. Three edges and three things worth protecting, already visible.
 
@@ -304,13 +312,11 @@ What would you fix first, and why that one?
 
 Come back with one sentence: “The worst thing is \_\_\_\_\_\_, and I'd fix it first because \_\_\_\_\_\_.”
 
-★ Anyone can st proems. Ranng tem s te jo. h“b” hlf ihfil kill
+★ Anyone can list problems. Ranking them is the job. The “because” half is the professional skill.
 
 ## Where That Leaves You
 
-A lnerability is an assumption someone else gets to break. Finding your own assumptions is the
-
-1 vu skill.
+1 A vulnerability is an assumption someone else gets to break. Finding your own assumptions is the skill.
 
 2
 
@@ -327,6 +333,8 @@ Next time: the same four questions, pointed at the part of Brightline that conta
 ## Where to Read More
 
 ## If you read one thing
+
+Adam Shostack, *Threat Modeling: Designing for Security*. Chapter 1 is enough to change how you look at a design.
 
 |                                                                                                                              | Before next session Simon Willison, “The lethal trifecta for AI agents.” Short, not academic, and it sets up Lecture 2. simonwillison.net |
 |------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|

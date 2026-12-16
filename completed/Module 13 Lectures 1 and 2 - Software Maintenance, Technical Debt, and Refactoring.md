@@ -167,6 +167,15 @@ Real data: psf/requests at release v2.32.3. Interest is paid where complex code 
 |                               |     | 100         | 200                           | 300 400 500 | 600 | 700 | 800 | 900       |                                                                                                             |
 | Commits that touched the file |     |             |                               |             |     |     |     |           |                                                                                                             |
 
+**Read it honestly:** The top three files hold 59.2% of commits, but also 50.5% of the code. It is the product of churn and complexity that singles out one file.
+
+How each point was computed:
+
+```bash
+git log --follow --format=%H -- FILE | wc -l   # commits (churn)
+radon cc -s -t FILE                             # total cyclomatic complexity
+```
+
 ## Managing debt, and what happens when nobody does
 
 Debt is managed like any other risk: make it visible, price it, and repay it on purpose.
@@ -252,7 +261,7 @@ booking/policy.py as found: one function, no tests, cyclomatic complexity 20.
 
 A seam is a place where you can change behavior without editing that place (Feathers). Here, the clock.
 
-# booking/policy.py: the seam is one optional parameter; old callers are unaffected def check(u, room, s, e, ex, flag=False, now=None): if now is None: now = datetime.now() # tests/testpolicycharacterization.py: one of 15 def test\_multi\_day\_booking\_slips\_through(): # Surprising: .seconds ignores whole days, so 26 hours reads as 2. assert check(UG, "L1", at(MON, 8), at(MON + timedelta(1), 10), [], now=NOW) == "OK"
+# booking/policy.py: the seam is one optional parameter; old callers are unaffected def check(u, room, s, e, ex, flag=False, now=None): if now is None: now = datetime.now() # tests/test\_policy\_characterization.py: one of 15 def test\_multi\_day\_booking\_slips\_through(): # Surprising: .seconds ignores whole days, so 26 hours reads as 2. assert check(UG, "L1", at(MON, 8), at(MON + timedelta(1), 10), [], now=NOW) == "OK"
 
 | Legacy code change algorithm  | Result, executed                                       |
 |-------------------------------|--------------------------------------------------------|
@@ -261,6 +270,8 @@ A seam is a place where you can change behavior without editing that place (Feat
 | 3. Break dependencies (seams) | The one missed line is the default clock call itself.  |
 | 4. Write tests                |                                                        |
 | 5. Make changes and refactor  | Pinned quirks: 23:00 end, 26-hour booking, rule order. |
+
+**Characterization, not correction:** A characterization test records what the code does, not what it should do. Surprises are written down and raised with the product owner, not fixed in passing.
 
 ## Refactor in small, verified steps: the actual commit log
 
@@ -289,7 +300,7 @@ MI rose, then fell slightly in the last step, because more named functions mean 
 
 booking/policy.py, final check()
 
-def check(user, room, start, end, bookings, overridelimit=False, now=None): if now is None: now = datetime.now() if start < now: return INPAST if \_hours(start, end) > \_limit(user): return TOOLONG if \_outside\_hours(start, end): return CLOSED if weekendblocked(user, start): return WEEKEND active = [b for b in bookings if active(b)] if conflict(room, start, end, active): return CONFLICT if (upcoming(user, active, now) >= MAXUPCOMING and not overridelimit): return LIMIT return OK
+def check(user, room, start, end, bookings, override\_limit=False, now=None): if now is None: now = datetime.now() if start < now: return IN\_PAST if \_hours(start, end) > \_limit(user): return TOO\_LONG if \_outside\_hours(start, end): return CLOSED if \_weekend\_blocked(user, start): return WEEKEND active = [b for b in bookings if \_active(b)] if \_conflict(room, start, end, active): return CONFLICT if (\_upcoming(user, active, now) >= MAX\_UPCOMING and not override\_limit): return LIMIT return OK
 
 | Measure                          | Legacy | Refactored |
 |----------------------------------|--------|------------|

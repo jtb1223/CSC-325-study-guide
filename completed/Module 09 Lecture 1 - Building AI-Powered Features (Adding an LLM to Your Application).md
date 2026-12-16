@@ -236,11 +236,10 @@ What we review together
 
 Then review the output like any AI-generated pull request (Module 5).
 
-Key or model name hard-coded? Specific exceptions, or a bare except:?
-
-3 3 tp\_reasock? Allowlists + n che ed to so pic count?
-
-4 Anything extra, or an outdated SDK ?
+1. Key or model name hard-coded?
+2. Specific exceptions, or a bare except:?
+3. stop\_reason checked? Allowlists + topic count?
+4. Anything extra, or an outdated SDK argument?
 
 ## Wrapping the Call: Prompt Loaded from a Versioned File
 
@@ -266,6 +265,8 @@ ALLOWED\_SENTIMENTS = {"positive", "neutral", "negative"} ALLOWED\_TOPICS = {"sh
 • Prefer closed sets (enums) over free text  
 • Check shape and counts, not just values  
 • JSON-schema modes help. Still validate.
+
+✓ Tested: rejects bad JSON, arrays, unknown sentiments, 0 or 4+ topics, unknown or non-string topics.
 
 ## How LLM Calls Fail
 
@@ -359,17 +360,15 @@ Exact shape: JSON keys, allowed values, length
 
 6 Examples (optional)
 
-Techniques named in vendor guidance
-
-Clarity & examples XML structuring
-
 1–3 input → output pairs that show the target
 
-• Role pro
+Techniques named in vendor guidance:
 
-Letting the m
-
-nk Prompt chaining
+• Clarity & examples
+• XML structuring
+• Role prompting
+• Letting the model think
+• Prompt chaining
 
 ## Before and After: Rewriting the Review Prompt
 

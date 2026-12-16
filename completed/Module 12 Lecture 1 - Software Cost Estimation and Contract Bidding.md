@@ -100,24 +100,35 @@ Data hygiene decides whether history helps or misleads: count size the same way 
 
 The same 19-line file yields three different sizes under three common definitions.
 
-| 1  | # booking/rules.py (excerpt)                        | Size of the same file                                               |    |    |
-|----|-----------------------------------------------------|---------------------------------------------------------------------|----|----|
-| 2  | from datetime import timedelta                      |                                                                     |    |    |
-| 4  | atements MAX_LENGTH = timedelta(hours=2)            |                                                                     | 10 |    |
-| 6  |                                                     |                                                                     |    |    |
-| 7  | comment def overlaps(astart, aend, bstart, bend):   |                                                                     | 12 |    |
-| 8  | """True if two bookings share any minute."""        |                                                                     |    |    |
-| 9  | return a_start < b_end and b_start < a_end          |                                                                     |    |    |
-| 10 | sical lines                                         |                                                                     |    | 19 |
-| 11 |                                                     |                                                                     |    |    |
-| 12 | def canbook(room, start, end, existing):            | 0 5 10 14 19                                                        |    |    |
-| 13 | # reject zero-length or reversed bookings           |                                                                     |    |    |
-| 14 | if end <= start:                                    |                                                                     |    |    |
-| 15 | return False                                        | The convention used by COCOMO II                                    |    |    |
-| 16 | if end - start > MAXLENGTH:                         |                                                                     |    |    |
-| 17 | return False                                        | Count logical source statements; exclude comments, blank lines, and |    |    |
-| 18 | return not any(overlaps(start, end, b.start, b.end) | off-the-shelf libraries. Lines 18–19 are one statement.             |    |    |
-| 19 | for b in existing if b.room == room)                |                                                                     |    |    |
+```python
+ 1  # booking/rules.py (excerpt)
+ 2  from datetime import timedelta
+ 3
+ 4  MAX_LENGTH = timedelta(hours=2)
+ 5
+ 6
+ 7  def overlaps(a_start, a_end, b_start, b_end):
+ 8      """True if two bookings share any minute."""
+ 9      return a_start < b_end and b_start < a_end
+10
+11
+12  def can_book(room, start, end, existing):
+13      # reject zero-length or reversed bookings
+14      if end <= start:
+15          return False
+16      if end - start > MAX_LENGTH:
+17          return False
+18      return not any(overlaps(start, end, b.start, b.end)
+19                     for b in existing if b.room == room)
+```
+
+| Size of the same file  | Count |
+|------------------------|-------|
+| Logical statements     | 10    |
+| Non-blank, non-comment | 12    |
+| Physical lines         | 19    |
+
+The convention used by COCOMO II: count logical source statements; exclude comments, blank lines, and off-the-shelf libraries. Lines 18–19 are one statement.
 
 Strengths Objective and automatable once code exists Natural input to many cost models
 
@@ -249,18 +260,24 @@ Size is in thousands of logical SLOC; function points are converted with a langu
 
 17 cost drivers, each rated Very Low to Extra High. Bars show highest ÷ lowest multiplier.
 
-| duct complexity   |       | 2.38× |      |             | Largest single driver                                                                                  |
-|-------------------|-------|-------|------|-------------|--------------------------------------------------------------------------------------------------------|
-| nalyst capability |       |       |      | .00×        | Product complexity: from 0.73 to 1.74, a 2.38× swing.                                                  |
-| mmer capability   |       |       | .76× |             |                                                                                                        |
-| ution-time limit  |       | 1.63× |      |             |                                                                                                        |
-| onnel continuity  |       | 1.59× |      |             | Largest group: people (gold) Six personnel drivers together span 16.9× between best and worst ratings. |
-| uired reliability |       | 1.54× |      |             |                                                                                                        |
-| te development    |       | 1.52× |      |             |                                                                                                        |
-| entation needs    |       | 1.52× |      |             | Schedule compression costs effort                                                                      |
-| tion experience   |       | 1.51× |      |             | Demanding 75% of the nominal schedule multiplies effort by 1.43.                                       |
-| f software tools  |       | 1.50× |      |             |                                                                                                        |
-| 1.00×             | 1.35× | 1.70× |      | 2.05× 2.40× |                                                                                                        |
+| Cost driver (top 10)   | Highest ÷ lowest |
+|------------------------|------------------|
+| Product complexity     | 2.38×            |
+| Analyst capability     | 2.00×            |
+| Programmer capability  | 1.76×            |
+| Execution-time limit   | 1.63×            |
+| Personnel continuity   | 1.59×            |
+| Required reliability   | 1.54×            |
+| Multisite development  | 1.52×            |
+| Documentation needs    | 1.52×            |
+| Application experience | 1.51×            |
+| Use of software tools  | 1.50×            |
+
+*(Driver names were clipped in the source PDF; full names follow the standard COCOMO II driver list.)*
+
+• **Largest single driver:** Product complexity: from 0.73 to 1.74, a 2.38× swing.
+• **Largest group: people (gold).** Six personnel drivers together span 16.9× between best and worst ratings.
+• **Schedule compression costs effort:** Demanding 75% of the nominal schedule multiplies effort by 1.43.
 
 ## COCOMO II on RoomBook: the default model, then the calibrated one
 
@@ -282,12 +299,16 @@ Calibration fits A in log space: A = exp( mean( ln(actual PM ÷ Size^E) ) ) over
 
 If calibrated methods agree, combine them. If they disagree, find out why before you average.
 
-|                    | RoomBook effort estimates (person-months) |      |      |      | Calibrated methods agree                                          |
-|--------------------|-------------------------------------------|------|------|------|-------------------------------------------------------------------|
-| lt calibration     |                                           |      |      | 29.6 | Largest ÷ smallest = 1.08. Working estimate: their mean, 13.0 PM. |
-| productivity       |                                           | 13.4 |      |      |                                                                   |
-| history PDR        |                                           |      |      |      |                                                                   |
-| lly calibrated 0.0 | 7.5                                       | 15.0 | 22.5 | 30.0 |                                                                   |
+| Method (RoomBook effort estimates)  | Person-months |
+|-------------------------------------|---------------|
+| COCOMO II, default calibration      | 29.6          |
+| LOC ÷ history productivity          | 13.4          |
+| FP × history PDR                    | 12.5          |
+| COCOMO II, fully calibrated         | 13.1          |
+
+*(Method names were clipped in the source PDF and are reconstructed from the earlier slides.)*
+
+**Calibrated methods agree:** Largest ÷ smallest = 1.08. Working estimate: their mean, 13.0 PM.
 
 The outlier is explained The default model disagrees because of its data, not because the system differs. Diagnose, then decide.
 

@@ -126,7 +126,7 @@ Does the provider train on 1 what we send?
 
 Nothing is broken here. That is what makes it easy to miss.
 
-2 How long do they keep it? 3 Did tell the customer this pe we hapns?
+2 How long do they keep it? 3 Did we tell the customer this happens?
 
 ## What You Installed
 
@@ -207,14 +207,12 @@ Maya's citations are the human loop, not a nicety. Every answer names review IDs
 
 | Risk                          | Least privilege | Input filtering | Output filtering | Human loop |
 |-------------------------------|-----------------|-----------------|------------------|------------|
-| Instructions arrive as data   | ✓✓              |                 | ✓✓               | ✓          |
-| You trust what the model says |                 |                 | ✓✓✓              |            |
-| What you installed            |                 |                 |                  |            |
-| What leaves                   |                 |                 |                  |            |
+| Instructions arrive as data   | ✓✓              | ✓               | ✓✓               | ✓          |
+| You trust what the model says | —               | —               | ✓✓✓              | ✓          |
+| What you installed            | ✓✓              | —               | ✓                | —          |
+| What leaves                   | ✓✓              | ✓✓✓             | —                | —          |
 
-★
-
-No row has a single answer. Every row has at least two. That is what “layered” means in practice.
+★ No row has a single answer. Every row has at least two. That is what “layered” means in practice.
 
 ## Proving It: The Adversarial Test
 
